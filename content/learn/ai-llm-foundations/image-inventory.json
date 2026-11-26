@@ -1,0 +1,304 @@
+{
+  "description": "Inventory of supplied AI course images; originals are preserved.",
+  "images": [
+    {
+      "source": "Alibaba выпустила Wan2.7-Image – ИИ для генерации и изменения картинок _ Хабр.jpg",
+      "category": "attention",
+      "status": "needs-review",
+      "note": "Same garbled transformer infographic as IMG_3575; previously excluded."
+    },
+    {
+      "source": "Differences between Autoregressive, Autoencoding and Sequence-to-Sequence Models in Machine Learning _ MachineCurve.com.jpg",
+      "category": "attention",
+      "status": "not-placed"
+    },
+    {
+      "source": "Efficient Memory Management for Large Language Model Serving with PagedAttention.jpg",
+      "category": "kv-cache",
+      "status": "published",
+      "publishedAs": "/ai-llm-foundations/images/kv-cache/pagedattention-block-table.jpg"
+    },
+    {
+      "source": "Futurism - Omarchy Themes.jpg",
+      "category": "other-topics",
+      "status": "not-placed"
+    },
+    {
+      "source": "Gemini_Generated_Image_21s9aw21s9aw21s9.jpeg",
+      "category": "inference-and-hardware",
+      "status": "published",
+      "publishedAs": "/ai-llm-foundations/images/inference/prefill-decode-comparison.jpg"
+    },
+    {
+      "source": "Gemini_Generated_Image_a3y2fha3y2fha3y2.jpeg",
+      "category": "inference-and-hardware",
+      "status": "not-placed"
+    },
+    {
+      "source": "Gemini_Generated_Image_afk4k0afk4k0afk4.jpeg",
+      "category": "inference-and-hardware",
+      "status": "needs-review",
+      "note": "Decode diagram has incorrect token timing and arrows."
+    },
+    {
+      "source": "Gemini_Generated_Image_f1wvopf1wvopf1wv.jpeg",
+      "category": "kv-cache",
+      "status": "needs-review",
+      "note": "Shared-prefix diagram has inconsistent prefix streams."
+    },
+    {
+      "source": "Gemini_Generated_Image_k5fdf4k5fdf4k5fd.jpeg",
+      "category": "inference-and-hardware",
+      "status": "not-placed"
+    },
+    {
+      "source": "Gemini_Generated_Image_y09mymy09mymy09m (1).jpeg",
+      "category": "attention",
+      "status": "needs-review",
+      "note": "Attention projection/head wiring needs correction."
+    },
+    {
+      "source": "Gemini_Generated_Image_y09mymy09mymy09m (2).jpeg",
+      "category": "attention",
+      "status": "needs-review",
+      "note": "Attention head wiring needs correction."
+    },
+    {
+      "source": "Gemini_Generated_Image_y09mymy09mymy09m (3).jpeg",
+      "category": "attention",
+      "status": "needs-review",
+      "note": "Attention head wiring needs correction."
+    },
+    {
+      "source": "Gemini_Generated_Image_y09mymy09mymy09m (4).jpeg",
+      "category": "attention",
+      "status": "needs-review",
+      "note": "Shared-value and attention wiring needs correction."
+    },
+    {
+      "source": "Gemini_Generated_Image_y09mymy09mymy09m (5).jpeg",
+      "category": "attention",
+      "status": "needs-review",
+      "note": "Head counts and attention wiring need review."
+    },
+    {
+      "source": "Gemini_Generated_Image_y09mymy09mymy09m (6).jpeg",
+      "category": "attention",
+      "status": "needs-review",
+      "note": "Head-count assumptions do not match the requested worked example."
+    },
+    {
+      "source": "Gemini_Generated_Image_y09mymy09mymy09m (7).jpeg",
+      "category": "attention",
+      "status": "needs-review",
+      "note": "Query-head and cache arrows are inconsistent."
+    },
+    {
+      "source": "Gemini_Generated_Image_y09mymy09mymy09m.jpeg",
+      "category": "attention",
+      "status": "needs-review",
+      "note": "Key path incorrectly passes through an additional query projection."
+    },
+    {
+      "source": "GitSquared_edex-ui - GitHub.jpg",
+      "category": "other-topics",
+      "status": "not-placed"
+    },
+    {
+      "source": "Google's TurboQuant Cuts AI Memory Costs 6x, Boosts Inference Speed 8x _ Harshit Porwal posted on the topic _ LinkedIn.jpg",
+      "category": "kv-cache",
+      "status": "not-placed"
+    },
+    {
+      "source": "Gpu usage example for a 14B parameter model _ Enes T.jpg",
+      "category": "kv-cache",
+      "status": "not-placed"
+    },
+    {
+      "source": "Hello, Roofline – MLSys·im — Machine Learning Systems.jpg",
+      "category": "inference-and-hardware",
+      "status": "not-placed"
+    },
+    {
+      "source": "I'm learning more about KV Cache and quantizing, and it's totally fascinating.jpg",
+      "category": "kv-cache",
+      "status": "not-placed"
+    },
+    {
+      "source": "IMG_3575.jpg",
+      "category": "attention",
+      "status": "needs-review",
+      "note": "Garbled labels; previously excluded in favor of a Mermaid redraw."
+    },
+    {
+      "source": "IMG_3576.jpg",
+      "category": "attention",
+      "status": "published",
+      "publishedAs": "/ai-llm-foundations/images/attention/machinecurve-encoder-decoder.jpg"
+    },
+    {
+      "source": "Paged Attention in LLMs.jpg",
+      "category": "kv-cache",
+      "status": "not-placed"
+    },
+    {
+      "source": "QKV.jpg",
+      "category": "kv-cache",
+      "status": "not-placed"
+    },
+    {
+      "source": "Screenshot 2026-11-24 at 00.18.25.png",
+      "category": "other-topics",
+      "status": "not-placed"
+    },
+    {
+      "source": "Screenshot 2026-11-24 at 00.18.34.png",
+      "category": "other-topics",
+      "status": "not-placed"
+    },
+    {
+      "source": "Screenshot 2026-11-24 at 00.18.48.png",
+      "category": "other-topics",
+      "status": "not-placed"
+    },
+    {
+      "source": "Screenshot 2026-11-24 at 04.00.39.png",
+      "category": "attention",
+      "status": "not-placed"
+    },
+    {
+      "source": "Screenshot 2026-11-24 at 04.00.52.png",
+      "category": "attention",
+      "status": "not-placed"
+    },
+    {
+      "source": "Screenshot 2026-11-24 at 04.02.30.png",
+      "category": "inference-and-hardware",
+      "status": "not-placed"
+    },
+    {
+      "source": "Screenshot 2026-11-24 at 04.03.04.png",
+      "category": "inference-and-hardware",
+      "status": "not-placed"
+    },
+    {
+      "source": "Screenshot 2026-11-25 at 09.55.00.png",
+      "category": "kv-cache",
+      "status": "needs-review",
+      "note": "Chart labels are cropped."
+    },
+    {
+      "source": "Screenshot 2026-11-25 at 09.57.18.png",
+      "category": "kv-cache",
+      "status": "published",
+      "publishedAs": "/ai-llm-foundations/images/kv-cache/cache-growth-by-context.png"
+    },
+    {
+      "source": "Screenshot 2026-11-25 at 10.00.24.png",
+      "category": "kv-cache",
+      "status": "needs-review",
+      "note": "Chart labels are cropped and configured context is mixed with memory units."
+    },
+    {
+      "source": "Screenshot 2026-11-25 at 10.05.01.png",
+      "category": "kv-cache",
+      "status": "published",
+      "publishedAs": "/ai-llm-foundations/images/kv-cache/block-utilization.png"
+    },
+    {
+      "source": "The (surprisingly simple!) math behind the transformer attention mechanism _ by Touhid _ Medium.jpg",
+      "category": "attention",
+      "status": "not-placed"
+    },
+    {
+      "source": "The Core Principle—It's All About Predicting the Next Word.jpg",
+      "category": "model-foundations",
+      "status": "not-placed"
+    },
+    {
+      "source": "The Hidden Cost of LLM Infrastructure_ How MLOps Mistakes Waste GPU Resources.jpg",
+      "category": "kv-cache",
+      "status": "not-placed"
+    },
+    {
+      "source": "The Next-Gen IDE_ Agentic extensions for software development _ by Miles K. _ Jan, 2026 _ Medium.jpg",
+      "category": "other-topics",
+      "status": "needs-review",
+      "note": "Previously excluded from this course."
+    },
+    {
+      "source": "Transformer Inference_ Techniques for Faster AI Models.jpg",
+      "category": "kv-cache",
+      "status": "not-placed"
+    },
+    {
+      "source": "Understanding Multimodal LLMs - by Sebastian Raschka, PhD.jpg",
+      "category": "attention",
+      "status": "needs-review",
+      "note": "Previously excluded from this course."
+    },
+    {
+      "source": "What Is Prompt Caching_ How LLM Prompt Caching Reduces Cost and Improves Speed _ by Faisal Feroz _ Medium.jpg",
+      "category": "kv-cache",
+      "status": "not-placed"
+    },
+    {
+      "source": "What is a KV cache, and why does it make LLM inference faster_ _ Sebastian Raschka, PhD.jpg",
+      "category": "kv-cache",
+      "status": "not-placed"
+    },
+    {
+      "source": "Why Transformer Performance Is a GPU Matmul Problem.jpg",
+      "category": "inference-and-hardware",
+      "status": "not-placed"
+    },
+    {
+      "source": "ai-formula.png",
+      "category": "inference-and-hardware",
+      "status": "not-placed"
+    },
+    {
+      "source": "prefill-decode-by-gemini.webp",
+      "category": "inference-and-hardware",
+      "status": "not-placed"
+    },
+    {
+      "source": "prefill-decode-cycle.png",
+      "category": "inference-and-hardware",
+      "status": "needs-review",
+      "note": "Generated labels are garbled."
+    },
+    {
+      "source": "prefill-decode.jpg",
+      "category": "kv-cache",
+      "status": "not-placed"
+    },
+    {
+      "source": "ram.jpg",
+      "category": "inference-and-hardware",
+      "status": "published",
+      "publishedAs": "/ai-llm-foundations/images/inference/nvidia-hbm-package.jpg",
+      "note": "Source credited to NVIDIA by the author; exact source URL not provided."
+    },
+    {
+      "source": "roofline.png",
+      "category": "inference-and-hardware",
+      "status": "not-placed"
+    },
+    {
+      "source": "roofline2.png",
+      "category": "inference-and-hardware",
+      "status": "not-placed"
+    },
+    {
+      "source": "zlGW-2Yuna63cpcK_37wXAHJieZBf5WXE7mT7fKnqU12eqzYYyW74ukkEv1v2_RtmaMxYcVE9kvBM1ZOEmkdlEGDx7ikiqeZSHP9IdVn1Wpq2bHwqfeUA4Od03_K6Zd8TqZJZf-qwRtrmiqyAcZuoerEi4Yz3BnMx-nC1TKrGHs9a4fyrWAhC71TwH7lpkfC.jpeg",
+      "category": "other-topics",
+      "status": "not-placed"
+    },
+    {
+      "source": "Что такое KV Cache и как он ускоряет работу языковых моделей (LLM) _ Блог ServerFlow.jpg",
+      "category": "kv-cache",
+      "status": "not-placed"
+    }
+  ]
+}

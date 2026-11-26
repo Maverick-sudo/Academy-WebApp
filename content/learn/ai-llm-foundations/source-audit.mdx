@@ -1,0 +1,49 @@
+---
+title: "Source Audit"
+description: "Coverage, provenance, uncertainty handling, and access to the complete raw OCR transcript."
+---
+
+This appendix records how the restored chapters map to the supplied notes. The Claude-refined source remains intact; technical corrections are listed separately in the [technical correction register](/learn/ai-llm-foundations/technical-correction-register).
+
+## Coverage ledger
+
+Source line numbers below refer to the OCR anchors in `AI memoir refine.md`.
+
+| Source lines | Course destination |
+|---|---|
+| 1–142 | Chapters 01–03: AI model basics, agents and MCP, benchmark methodology |
+| 143–247 | [AI Network Infrastructure](/learn/ai-llm-foundations/04-ai-network-infrastructure) |
+| 249–464 | [Mechanistic Interpretability](/learn/ai-llm-foundations/05-mechanistic-interpretability) |
+| 465–660 and 754–916 | [Hardware Economics and Inference](/learn/ai-llm-foundations/06-hardware-economics-and-inference) |
+| 917–1121 | [KV Cache, SSM State, and Context Engineering](/learn/ai-llm-foundations/07-kv-cache-ssm-context-engineering) |
+| 661–753 and 1122–1292 | [Quantization, Optimization, and Model Metadata](/learn/ai-llm-foundations/08-quantization-optimization-and-metadata) |
+| 1294–1488 | [Self-Attention, MHA, and Cross-Attention](/learn/ai-llm-foundations/09-self-attention-mha-and-cross-attention) |
+| 1–1488 | [Complete raw OCR transcript](/ai-llm-foundations/original-ocr-transcript.txt) |
+
+## Editorial handling
+
+- The Claude-refined notes are the base for the course; the separate raw OCR transcript remains available for audit.
+- The [source publications](/learn/ai-llm-foundations/publications) accompany the curated lessons; remaining illustration placeholders and evidence labels remain as supplied.
+- Uncertain, illegible, or position-uncertain material is not silently completed. Readable fragments remain marked with `⟦raw⟧` or described as uncertain.
+- Technical corrections are separated from the source wording.
+- Mermaid diagrams are editorial redraws of processes or architecture, not reproductions of the supplied screenshots.
+- The final cross-attention passage is incomplete in the OCR source and is not completed by inference.
+
+## Image sources and handling
+
+Published images are categorized under `/ai-llm-foundations/images/`; the supplied originals remain unchanged in the local source collection. The author reports having reuse permission for the supplied third-party images.
+
+| Published image | Supplied original | Placement / attribution |
+|---|---|---|
+| `inference/prefill-decode-comparison.jpg` | `Gemini_Generated_Image_21s9aw21s9aw21s9.jpeg` | AI-generated comparison; chapter 04 and publications 01–02. Workload and latency qualifications accompany it. |
+| `inference/nvidia-hbm-package.jpg` | `ram.jpg` | NVIDIA, as identified by the author; chapter 06 and publication 01. Exact source URL not supplied. |
+| `kv-cache/cache-growth-by-context.png` | `Screenshot 2026-11-25 at 09.57.18.png` | Illustrative calculated values; chapter 07 and publication 03. |
+| `kv-cache/block-utilization.png` | `Screenshot 2026-11-25 at 10.05.01.png` | Illustrative block-waste example; chapter 07 and publication 03. |
+| `kv-cache/pagedattention-block-table.jpg` | `Efficient Memory Management for Large Language Model Serving with PagedAttention.jpg` | Kwon et al., Figure 6; publication 03. |
+| `attention/machinecurve-encoder-decoder.jpg` | `IMG_3576.jpg` | MachineCurve, citing Vaswani et al. (2017); chapter 09. |
+
+Other supplied files remain in the local source image directory and are not included in the published site. Some are unrelated or visually similar; several AI-generated attention diagrams have incorrect arrows or inconsistent head counts, while two charts have cropped or misleading labels. AI-assisted Mermaid redraws replace the applicable diagram placeholders instead. The garbled transformer infographic remains excluded. A categorized inventory of all supplied images is maintained in `image-inventory.json`.
+
+## Verification items
+
+The unresolved KV-cache Q4_0 byte count, damaged attention equation, model metadata, and source inconsistencies remain identified in the correction register. They require verification against an exact model configuration or runtime implementation before being presented as verified implementation facts.

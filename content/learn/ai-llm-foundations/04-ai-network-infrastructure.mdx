@@ -1,0 +1,98 @@
+---
+title: "AI Network Infrastructure"
+description: "Inference servers, prefill and decode, sharding, memory tiers, and iteration-level scheduling."
+---
+
+> Source trace: `AI memoir refine.md`, source lines 143–247. `⟦raw⟧` marks OCR that was not confidently reconstructed.
+
+## AI Network Infrastructure
+
+- **Compute (TFLOPs):** How much math can be done?
+- **Capacity (memory / VRAM):** Where GPU VRAM and CPU RAM are used.
+- **Bandwidth (I/O):** How much data can be transferred?
+
+Model servers such as vLLM, built with PyTorch, load the trained ⟦Pomer⟧.
+
+**Key-value cache:** A high-speed memory structure in AI infrastructure that stores the intermediate attention keys and values generated during autoregressive transformer inference. The source's final phrase, ⟦froms format⟧, is unclear.
+
+## Prefill and decode
+
+The source contrasts reading the prompt with writing the answer. The two-stage layout below is a reconstruction from the OCR; the label "decode" is not clearly present in that diagram.
+
+| | Prefill | Decode |
+|---|---|---|
+| Action | Read the prompt | Write the answer |
+| Character | One big burst of math | Re-read the model, over and over |
+| Bottleneck noted in the source | Compute heavy | Memory + bandwidth heavy |
+
+![Comparison of prefill and decode, including KV-cache use, parallelism and typical bottlenecks](/ai-llm-foundations/images/inference/prefill-decode-comparison.jpg)
+
+*AI-generated comparison supplied with the notes. Prefill may be chunked, and observed latency includes other system overhead.*
+
+```mermaid
+flowchart LR
+    P[Prompt tokens] --> PF[Prefill<br/>process prompt positions]
+    PF --> K[KV cache<br/>store keys and values]
+    K --> D[Decode<br/>generate one token at a time]
+    D -->|append token and reuse prior KV| D
+```
+
+Prefill is compute-intensive because processing a large prompt can involve substantial matrix operations over many token positions. Decode is memory-intensive because each new token requires the model to use its weights again, while the new mathematical work for a single sequence position may not saturate the GPU's compute capacity.
+
+The source describes KV caching as avoiding recomputation of earlier keys and values, then claims quadratic computation becomes linear. That shorthand needs care: attention for each new token still reads the cached history, and full attention remains quadratic over the full sequence.
+
+## Sharding
+
+Sharding is the practice of splitting a large AI model, its parameters, or a running inference workload across multiple hardware accelerators or cluster nodes. The notes mention scaling AI model servers in clusters, with pods and Kubernetes.
+
+| Method | Description from the notes |
+|---|---|
+| Data parallelism | Each device holds a full copy of the model and processes a different mini-batch. |
+| Tensor parallelism | Split individual matrix multiplication or tensor computations across GPUs. |
+| Pipeline parallelism | Assign different segments or layers of a deep neural network to different GPUs. |
+| Layer sharding during inference | Layers are distributed so devices fetch or compute only what is needed for a request or chunk. The OCR details are uncertain. |
+
+```mermaid
+flowchart TD
+    W[Model and inference workload]
+    W --> DP[Data parallelism<br/>replica per device<br/>different mini-batch]
+    W --> TP[Tensor parallelism<br/>split tensor computation]
+    W --> PP[Pipeline parallelism<br/>different layer segments]
+    W --> LS[Layer sharding<br/>distribute layers for serving]
+```
+
+## Iteration-level scheduling
+
+Iteration-level scheduling schedules execution at the granularity of an iteration rather than a whole request; the notes also call this continuous batching.
+
+In static batching, requests that finish earlier may wait for the rest of the batch. Newly arrived requests wait until the current batch finishes. Continuous batching allows requests to enter and leave slots dynamically as generation proceeds.
+
+```mermaid
+flowchart LR
+    Q[Waiting requests] --> S[Available sequence slots]
+    S --> G[Generate one iteration]
+    G -->|request finished| O[Return completed response]
+    O --> S
+    G -->|request still active| S
+    Q -->|new request enters an available slot| S
+```
+
+The source's iteration-time expression is damaged. It appears to compare bytes moved divided by bandwidth with operations divided by peak FLOP/s, then add overhead, but the placement of terms is uncertain; it is not reproduced as a verified formula.
+
+## Where data lives
+
+The notes describe a memory hierarchy from fast and small to large and slow:
+
+| Tier | Source description |
+|---|---|
+| SRAM | Where kernels keep the tile they are working on; the note says "tens of MB." |
+| HBM (GPU) | GPU memory for weights and KV cache; the handwritten capacity figure is uncertain. |
+| CPU memory behind PCIe | Much slower; the notes mention engines spilling cache here. |
+
+```mermaid
+flowchart LR
+    S[SRAM<br/>fast and small<br/>kernel working data] --> H[HBM / GPU VRAM<br/>weights and runtime cache]
+    H --> C[CPU RAM<br/>larger, slower<br/>PCIe path]
+```
+
+The diagram labels `PARALLEL SLOTS`, `BATCHING`, and `CONTINUOUS BATCHING`, including dynamic entry and exit of slots and asynchronous operation. It also names fragmentation and NVLink; the original layout for those labels is uncertain.

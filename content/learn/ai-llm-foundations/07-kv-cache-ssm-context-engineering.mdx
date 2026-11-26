@@ -1,0 +1,129 @@
+---
+title: "KV Cache, SSM State, and Context Engineering"
+description: "Runtime memory, KV-cache sizing, context slots, fragmentation, prompt caching, and context compaction."
+---
+
+> Source trace: `AI memoir refine.md`, source lines 917–1121. The source distinguishes model weights, runtime state, and temporary working memory.
+
+## Three kinds of memory
+
+- **Model weights:** Learned parameters.
+- **Runtime state:** Information needed while processing a request, including attention KV cache, SSM recurrent state, convolution state, and related buffers.
+- **Working memory:** Temporary memory for activations, matrix operations, attention kernels, batch processing, graph capture, and other runtime operations.
+
+The source analogy compares weights to learned knowledge, runtime state to information kept available about the current conversation, and working memory to desk space.
+
+During generation, the model needs access to keys and values from earlier tokens. Rather than recomputing those values for each new token, the runtime can retain them in a KV cache.
+
+## KV-cache memory
+
+For one conventional attention layer, the notes give this simplified per-token estimate:
+
+```text
+M_per_token = 2 × H_kv × d_h × B
+```
+
+`H_kv` is the number of KV heads, `d_h` is the head dimension, and `B` is bytes per stored element. The factor of 2 accounts for storing both keys and values.
+
+For `C` cached tokens across `L_A` attention layers:
+
+```text
+M_KV = 2 × L_A × C × H_kv × d_h × B
+```
+
+If layer configurations differ, calculate each layer separately:
+
+```text
+M_KV = Σ 2 × C_i × H_kv,i × d_h,i × B_i
+```
+
+These are simplified formulas. The source notes they exclude padding, alignment, metadata, allocation overhead, and implementation-specific differences.
+
+![KV-cache payload increases from 1 GiB at 8192 tokens to 2 GiB at 16384 and 4 GiB at 32768, for 32 layers, 8 KV heads, head dimension 128 and FP16](/ai-llm-foundations/images/kv-cache/cache-growth-by-context.png)
+
+*Illustrative raw KV payload for the stated assumptions; runtime allocations require additional memory.*
+
+KV-cache memory depends on attention architecture, KV-head count, head dimension, cache precision, layer count, and context length. SSM layers may use recurrent or convolution state instead of the same full per-token KV cache; exact state size depends on the implementation.
+
+The notes give cache-format values of Q8_0 at 1.0625 bytes and Q4_0 at 0.5535 bytes per element. The Q4_0 value remains unverified; see the [technical correction register](/learn/ai-llm-foundations/technical-correction-register).
+
+## SSM state
+
+The source gives a simplified recurrence:
+
+```text
+h_t = A h_(t−1) + B x_t
+y_t = C h_t
+```
+
+It describes `x_t` as the current token's input representation, `h_t` as the internal state, and `y_t` as the resulting output. A simplified state-size expression is:
+
+```text
+M_state = D × N × B
+M_SSM = Σ D_i × N_i × B_i
+```
+
+Here, `D` is independent channels, `N` is state elements per channel, and `B` is bytes per state element. Real implementations may require recurrent buffers, temporary state, convolution buffers, and architecture-specific allocations. The source says state can be approximately constant per sequence as the sequence grows, while other runtime memory still counts.
+
+## Context allocation and parallel slots
+
+A context window is measured in tokens; GPU memory is measured in bytes. Inference runtimes may reserve cache capacity at startup or allocate and grow cache regions dynamically. Distinguish configured context, capacity allocated at startup, cache currently occupied, and peak memory during inference.
+
+A slot is a logical sequence-processing position that tracks context and generation state for an individual request or sequence. The source example says four slots of 8,192 tokens give a theoretical sum of 32,168 tokens.
+
+<Callout title="Arithmetic correction" tone="warning">
+`4 × 8,192 = 32,768`, not `32,168`. Whether a server's slots have independent or shared cache capacity depends on its configuration.
+</Callout>
+
+For a conventional attention cache, the notes give a simplified upper-bound estimate:
+
+```text
+M_KV,aggregate ≈ N_slots × M_KV,per_slot
+```
+
+Unified KV-cache arrangements can let sequences share an allocation instead of reserving a fixed maximum region per slot. This can improve utilization when sequence lengths differ, depending on the implementation.
+
+### Fragmentation
+
+Free memory can be split into non-contiguous regions. An allocation can fail to find a sufficiently large contiguous region even if total free memory is sufficient. Fixed-size cache blocks can also leave unused capacity in the last block.
+
+The source example uses 256-token blocks. A 300-token sequence reserves two blocks:
+
+```text
+2 × 256 = 512 tokens
+512 − 300 = 212 unused tokens
+```
+
+![Two 256-position blocks: the first has 256 used positions, and the second has 44 used and 212 unused positions](/ai-llm-foundations/images/kv-cache/block-utilization.png)
+
+*An illustrative block size, not a claim about a specific runtime.*
+
+## Prompt caching
+
+Prompt caching can reuse previously computed prefix state, including relevant KV cache, when a later prompt has a matching token prefix and the implementation supports reuse. The source lists shared system instructions, repository rules, project summaries, directory structures, and selected source files as possible shared prefixes.
+
+Reuse depends on token identity, not merely similar wording. A change to the token sequence can prevent reuse from the point of divergence. Retaining reusable KV state can reduce repeated prefill work, but it occupies cache capacity and can leave less capacity for other sequences.
+
+The source analogy compares prompt caching to keeping frequently used books on a desk: it saves trips to the library, but desk space is limited.
+
+```mermaid
+flowchart LR
+    A[First request prefix] --> P[Prefill and compute KV state]
+    P --> C[Retain compatible prefix cache]
+    B[Later request] --> M{Matching token prefix?}
+    C --> M
+    M -->|yes| R[Reuse cached prefix state]
+    M -->|no| F[Prefill the unmatched prompt]
+    R --> S[Process new suffix]
+    F --> S
+```
+
+## Context compaction
+
+The notes divide context management into three layers:
+
+1. **Persistent project knowledge:** Store architecture summaries, repository instructions, and build/test procedures outside the active prompt; retrieve them when relevant.
+2. **Task-specific evidence:** Retrieve the smallest sufficient set of source files, tests, call paths, configuration, recent Git changes, and tool outputs.
+3. **Active working context:** Keep the current user request, reasoning, immediate findings, and pending actions focused on what is needed now.
+
+The source defines context compaction as reducing the information that must remain in the active context. It also lists KV-cache allocation and precision, SSM state, context allocation, parallel slots, cache hits, fragmentation, prompt evaluation, decode, and compaction as related terms.

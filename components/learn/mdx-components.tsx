@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Callout from '@/components/learn/Callout'
-import type { ComponentProps } from 'react'
+import { isValidElement, type ComponentProps } from 'react'
+import MermaidDynamic from '@/components/MermaidDynamic'
 
 export const mdxComponents = {
   a({ href, children, ...props }: ComponentProps<'a'>) {
@@ -23,6 +24,12 @@ export const mdxComponents = {
     )
   },
   pre({ children, ...props }: ComponentProps<'pre'>) {
+    if (isValidElement<{ className?: string; children?: React.ReactNode }>(children)) {
+      const { className, children: code } = children.props
+      if (className?.split(' ').includes('language-mermaid') && typeof code === 'string') {
+        return <MermaidDynamic code={code} />
+      }
+    }
     return (
       <pre
         className="rounded-xl bg-slate-950 text-slate-50 overflow-x-auto p-4 text-sm border border-slate-800"

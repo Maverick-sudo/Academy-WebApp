@@ -8,6 +8,7 @@ interface CourseCardProps {
   chapterCount: number
   duration?: string
   difficulty?: string
+  hierarchy?: { domain: string; subdomain: string; pathway: string }
 }
 
 export default function CourseCard({
@@ -17,6 +18,7 @@ export default function CourseCard({
   chapterCount,
   duration,
   difficulty,
+  hierarchy,
 }: CourseCardProps) {
   return (
     <Link
@@ -44,6 +46,11 @@ export default function CourseCard({
       <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         {description}
       </p>
+      {hierarchy && (
+        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+          {hierarchy.domain} / {hierarchy.subdomain} / {hierarchy.pathway}
+        </p>
+      )}
       <div className="mt-6 flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
         <span>{duration || 'Self-paced'}</span>
         <span className="font-medium text-blue-600 dark:text-blue-400">View course →</span>

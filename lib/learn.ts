@@ -14,6 +14,17 @@ export interface CourseMeta {
   chapters?: string[]
   duration?: string
   difficulty?: CourseDifficulty
+  hierarchy?: {
+    domain: string
+    subdomain: string
+    pathway: string
+  }
+  publications?: Array<{
+    slug: string
+    title: string
+    fileName: string
+    relatedChapter: string
+  }>
 }
 
 export interface LearnChapter {
@@ -205,4 +216,18 @@ export async function getChapterContent(course: string, chapter: string) {
     frontmatter: data as { title?: string; description?: string },
     readingTimeMinutes,
   }
+}
+
+export async function getPublicationContent(course: string, slug: string) {
+  if (!getCourseSlugs().includes(course)) return null
+
+  const meta = await getCourseMeta(course)
+  const publication = meta?.publications?.find(item => item.slug === slug)
+  if (!publication) return null
+  if (path.basename(publication.fileName) !== publication.fileName || !publication.fileName.endsWith('.md')) {
+    throw new Error(`Invalid publication file for ${course}/${slug}`)
+  }
+
+  const content = fs.readFileSync(path.join(getCourseDir(course), publication.fileName), 'utf8')
+  return { ...publication, content }
 }

@@ -50,6 +50,24 @@ export default async function CoursePage({ params }: CoursePageProps) {
         chapterCount={chapters.length}
       />
 
+      {meta.hierarchy && (
+        <p className="text-sm text-slate-600 dark:text-slate-300">
+          Domain: {meta.hierarchy.domain} / Subdomain: {meta.hierarchy.subdomain} / Pathway: {meta.hierarchy.pathway}
+        </p>
+      )}
+
+      {meta.publications && meta.publications.length > 0 && (
+        <section className="rounded-3xl border border-slate-200 dark:border-slate-800 p-6">
+          <h2 className="text-xl font-semibold">Source publications</h2>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            Read the publications alongside the curated course notes.
+          </p>
+          <Link href={`/learn/${course}/publications`} className="mt-3 inline-block font-medium text-blue-600 dark:text-blue-400">
+            View {meta.publications.length} publications →
+          </Link>
+        </section>
+      )}
+
       <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/60 p-6 md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>

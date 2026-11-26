@@ -1,0 +1,127 @@
+---
+title: "The Idea Behind AI Models"
+description: Tokenization, embeddings, transformers, probability distributions, the autoregressive loop and fine-tuning.
+---
+
+<Callout title="Reading conventions" tone="info">
+⟦raw⟧ marks OCR text that could not be confidently corrected. "⚠ Source claim — verify" marks statements kept as written that look technically questionable.
+</Callout>
+
+GPT - Generative Pre-trained Transformers; LLM - Large Language Model
+
+```mermaid
+flowchart LR
+    A[Prompt text] --> B[Tokenization]
+    B --> C[Embeddings]
+    C --> D[Transformer<br/>attention + feed-forward]
+    D --> E[Logits]
+    E --> F[Softmax]
+    F --> G[Probability distribution]
+    G --> H[Next token]
+    H -. appended to context .-> B
+```
+
+## Tokenization
+
+Tokenization, a model breaks your prompt into pieces, not words, not characters, ⟦sormatting⟧ In between, a token is the smallest unit of text a language model works with
+
+How Do Transformer based language models tokenize multilingual text, compute embeddings, and use back-propagation to generate unbelievably human-like response
+
+This is achieved via BYTE-PAIR ENCODING (1994 P. Gage), a data-compression technique. The idea is simple, given a sequence of bytes, find the pair that appears more frequently and replace it with a new symbol, essentially compressing data
+
+Vocabularies for neural machine translation. Tokenization isn't just preprocessing
+by finding common patterns - it was later used as a perfect solution for building
+
+It has real consequences: token count determines cost --- token count determines what can fit into the context and every model has a ⟦more⟧ context window.
+
+Every tokenization algorithm passes data (inputs) from a Regular Expression to split it up because BPE never merges across word boundary
+
+The individual no of times a token appears becomes its weight. How often it occurs?
+
+```mermaid
+flowchart TD
+    A[Sequence of bytes] --> B[Find the most frequent adjacent pair]
+    B --> C[Replace the pair with a new symbol]
+    C --> D{More frequent pairs<br/>to merge?}
+    D -- yes --> B
+    D -- no --> E[Final vocabulary]
+```
+
+## DISTRIBUTION SEMANTICS
+
+"You shall know a word by the company it keeps" this idea is known as
+DISTRIBUTION SEMANTICS: Every model begins processing tokens by mapping words into a vast numerical space where neighbors share meaning, and those mappings are called EMBEDDINGS. first of its kind, predicted next words based on its neighbours
+
+<Callout title="⚠ Source claim — verify" tone="warning">
+The established term is "distributional semantics"; the source reads "DISTRIBUTION SEMANTICS". Kept as written.
+</Callout>
+
+A VECTOR is a list of numbers that identify a point in high-dimensional space [x, y, z] 3D
+
+Unfortunately embeddings require far larger dimensions than 3D; GPT-3 ⟦wee⟧ 12288 D.
+
+Words with similar meaning end up as nearby points ⟦we⟧ Happy & Joyful are closer
+
+We can measure exactly how close two vectors are using a formula called COSINE SIMILARITY - which essentially looks at the angle btw 2 vectors. A score of 1 means they are identical, and a score of 0 means they are not identical.
+
+<Callout title="⚠ Source claim — verify" tone="warning">
+A cosine similarity of 0 means the vectors are orthogonal (unrelated), not merely "not identical"; negative scores are also possible. Kept as written.
+</Callout>
+
+the goal of making word embeddings is to ⟦Rop,⟧ words a ⟦Donse⟧
+⟦Sive⟧ that similar words are closer to the embedding space. ⟦Vector while making⟧
+
+## TRANSFORMERS
+
+TRANSFORMERS - is a type of Neural Network, ⟦at it to handweno loved⟧, it entirely matrix multiplication. Bunch of attention and feed-forwarding initiates Deep-Learning.
+
+## PROBABILITY DISTRIBUTION
+
+PROBABILITY DISTRIBUTION: The Output of a Transformer Op. is a prob distro. which is essentially a score for every token in the vocabulary (content) those raw scores are called LOGITS - To turn these logits into probabilities, we use SOFTMAX
+
+The temperature variable, a low temp results in a very predictable output and a high temp value, results in a more ~
+
+for Example if we pass a Temp of 0, the transformer will produce the exact same fashion, every given time. The Top p variable essentially shrinks down the ⟦possibly het⟧ of next token. These two parameters are what allows us to generate different output from the same input prompt.
+
+[margin note] , less prea m
+
+## AUTO REGRESSIVE LOOP
+
+AUTO REGRESSIVE LOOP: It doesn't know how the sentence ⟦ands⟧ when it ⟦chants⟧ operation, for every coherent paragraph from ⟦cm 14m amargas⟧ one ⟦bloed⟧ spot at a time the model has zero memory in-between requests. The Conversation history is the actual memory of that conversation and that is fed into the loop.
+The context window is all the Transformer sees when it processes tokens
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant H as Harness / chat app
+    participant M as Model
+    U->>H: New message
+    H->>M: Conversation history + new message
+    loop one token at a time
+        M->>M: Logits, softmax, sample next token
+        M->>M: Append token to context
+    end
+    M-->>H: Completed response
+    H-->>U: Response
+    Note over M: Zero memory between requests.<br/>History is fed in each time.
+```
+
+## FINE TUNING
+
+FINE TUNING: This is a secondary phase where we take an existing model and then pass it through a new set of training data ⟦le⟧ massive refined but
+Question-answer & Sentences and phrases: paragraphs and
+In the style of what we want the chatbot to actually respond in, we ⟦clowly⟧ fine-tune the weights of embeddings in the model so that its output actually gives us more of a chatbot-like response rather than a ⟦forney⟧ auto-complete
+
+<Callout title="⚠ Source claim — verify" tone="warning">
+"fine-tune the weights of embeddings in the model": fine-tuning generally updates the model's weights as a whole, not only its embeddings. Kept as written.
+</Callout>
+
+Finally, the fine-tuned model ⟦your⟧ the one-more step of training known as "RLHF - Reinforcement Learning from Human Feedback" essentially real people are hired to rank down responses of the model. Good Response Rank high
+
+```mermaid
+flowchart LR
+    A[Pre-trained model] --> B[Fine-tuning<br/>Q&A, sentences, phrases, paragraphs]
+    B --> C[Chatbot-like model]
+    C --> D[RLHF<br/>people rank responses]
+    D --> E[Good responses rank high]
+```

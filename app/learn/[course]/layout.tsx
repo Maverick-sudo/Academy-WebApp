@@ -27,6 +27,7 @@ export default async function CourseLayout({ children, params }: CourseLayoutPro
             courseSlug={course}
             courseTitle={meta.title}
             chapters={chapters}
+            publications={meta.publications}
           />
           <div className="min-w-0">
             {children}

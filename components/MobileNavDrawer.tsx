@@ -7,6 +7,7 @@ interface MobileNavDrawerProps {
   onClose: () => void
   children: React.ReactNode
   contentClassName?: string
+  visibilityClassName?: string
 }
 
 export default function MobileNavDrawer({
@@ -14,6 +15,7 @@ export default function MobileNavDrawer({
   onClose,
   children,
   contentClassName,
+  visibilityClassName = 'md:hidden',
 }: MobileNavDrawerProps) {
   useEffect(() => {
     if (!isOpen) return
@@ -50,7 +52,7 @@ export default function MobileNavDrawer({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 md:hidden" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+    <div className={`fixed inset-0 ${visibilityClassName}`} role="dialog" aria-modal="true" aria-label="Mobile navigation">
       <div
         className="fixed inset-0 z-50 bg-black/60"
         onClick={onClose}

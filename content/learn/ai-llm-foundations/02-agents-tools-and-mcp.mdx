@@ -1,0 +1,74 @@
+---
+title: "Agents, Tools and MCP"
+description: Tooling and agentic workflow, the Model Context Protocol, tool use, and why a model is not the agent.
+---
+
+## TOOLING / AGENTIC WORKFLOW
+
+TOOLING / AGENTIC WORKFLOW: List of available tools in JSON and how to call them in the context of a request. Tool description tells the model tasks they can perform by calling on Tool paired with a HARNESS like a code editor or chat app.
+Other forms of improvement include mixture of experts and thinking modes.
+
+## MODEL ⟦CONTENT⟧ PROTOCOL
+
+MODEL ⟦CONTENT⟧ PROTOCOL - Exposes 3 main types of capabilities to an AI client.
+
+<Callout title="⚠ Source claim — verify" tone="warning">
+The protocol is usually named "Model Context Protocol (MCP)"; the source shows "CONTENT". Probably OCR; kept raw.
+</Callout>
+
+1. Resources - Records that the AI can read to gather more context
+2. Tools - Executable functions / commands the AI can trigger to take action
+3. Prompts - Reusable templates or workflows designed to help AI interact with specific tasks consistently. MCP uses a simple client-server model.
+
+The ⟦Hortelant⟧ AI runs an MCP client
+and - The MCP server separate program runs locally / remotely,
+
+- Dynamic Discovery - when an AI connects, the server advertises ⟦foods⟧ by data ⟦avanta⟧
+over ⟦local store⟧ they talk to each other using standard messages - JSON-RPC over local standard input/output (STDIO) or remote web connection.
+
+```mermaid
+sequenceDiagram
+    participant C as MCP client (AI side)
+    participant S as MCP server (local or remote)
+    C->>S: Connect (JSON-RPC over STDIO or web connection)
+    S-->>C: Advertise what it offers (dynamic discovery)
+    Note over S: Resources, Tools, Prompts
+    C->>S: Read a resource / call a tool / use a prompt
+    S-->>C: Result
+```
+
+## TOOL USE
+
+TOOL USE: (grep, ls, pwd, awk, sed, find, netstat, ping, & many other command line tools..
+• Internet Search could potentially introduce token into the context window
+
+## A model is Not the Agent
+
+A model is Not the Agent: A model can reason, generate, compare and choose
+But an agent must also interact with a Real Environment, it also needs to
+• Understand the task, find the relevant context, select and use tools, preserve state.
+• Respect permissions, inspect the result, recover from failure, prove that work is complete.
+The model is the Reasoning Engine inside that system.
+[margin note] you
+The Harness is Everything that makes the Reasoning operational.
+ask the Same agent, in the same context, to double check its work.
+It often preserves the assumptions that created earlier failures and ⟦my faker⟧.
+
+```mermaid
+flowchart TB
+    subgraph Harness["Harness: everything that makes the reasoning operational"]
+        T[Understand the task] --> X[Find relevant context]
+        X --> U[Select and use tools]
+        U --> S[Preserve state]
+        S --> P[Respect permissions]
+        P --> I[Inspect the result]
+        I --> R[Recover from failure]
+        R --> V[Prove the work is complete]
+    end
+    M((Model: Reasoning Engine)) <--> Harness
+```
+
+## Reinforcement Learning Via Human Feedback
+
+In the process of Reinforcement Learning, the model ⟦teens diffideas⟧,
+Incentivizing thinking capabilities in LLM, via Reinforcement Learning. RL.

@@ -1,0 +1,141 @@
+---
+title: "Self-Attention, Multi-Head Attention, and Cross-Attention"
+description: "The attention calculation, query/key/value projections, multi-head attention, and encoder-decoder cross-attention."
+---
+
+> Source trace: `AI memoir refine.md`, source lines 1294–1488. The end of the source is incomplete; damaged phrases are not silently completed.
+
+## Self-attention math
+
+### Step 1: Prompt and token representations
+
+The notes describe a prompt being tokenized and embedded as a matrix. For a context of `n` tokens, each token becomes a vector of `d` numbers. Their example, `"The cat sat"` with a four-dimensional representation, gives a `3 × 4` matrix.
+
+### Step 2: Query, key, and value projections
+
+The input matrix `X` is projected with separate learned weight matrices:
+
+```text
+Q = X · W_Q
+K = X · W_K
+V = X · W_V
+```
+
+The source describes queries as what a token is looking for, keys as what a token has to offer, and values as the information that contributes to the attention output.
+
+### Step 3: Raw attention scores
+
+The dot product between queries and transposed keys produces a grid of raw scores:
+
+```text
+Q · Kᵀ
+```
+
+For `Q · Kᵀ`, rows correspond to queries and columns to keys. The photographed notebook grid appears to label its rows with keys and columns with queries, while the written explanation says the opposite. This source discrepancy remains flagged in the [technical correction register](/learn/ai-llm-foundations/technical-correction-register).
+
+### Step 4: Scale and normalize
+
+The standard scaled dot-product attention expression is:
+
+```text
+Attention(Q, K, V) = softmax((Q · Kᵀ) / √d_k) · V
+```
+
+This is shown here as the standard explanatory expression, not as a guaranteed exact transcription of the damaged source equation. Scaling controls logit magnitude and helps prevent excessively concentrated softmax distributions.
+
+<Callout title="Source wording kept separate" tone="warning">
+The notes say `d_q` cannot be used because of GQA/MQA, then say scaling prevents large scores while allowing extremely sharp probabilities. Those explanations are contradictory or technically misleading. The corrections are recorded separately; the damaged equation itself remains uncertain.
+</Callout>
+
+Softmax exponentiates the values and normalizes them so they sum to 1. The resulting attention weights determine how much of each value vector contributes to the output.
+
+### Step 5: Weighted sum of values
+
+Each value is multiplied by its attention weight; the weighted values form the attention output. The source's output-index notation is damaged, so no uncertain subscript is supplied.
+
+```mermaid
+flowchart LR
+    X[Token representations X] --> Q[Query projection W_Q]
+    X --> K[Key projection W_K]
+    X --> V[Value projection W_V]
+    Q --> S[Raw scores Q Kᵀ]
+    K --> S
+    S --> N[Scale by √d_k<br/>then softmax]
+    N --> Z[Weighted sum with V]
+    V --> Z
+    Z --> O[Attention output]
+```
+
+## Multi-head attention
+
+The source describes multi-head attention as multiple self-attention computations running in parallel. Its example divides a 512-dimensional representation into four heads of 128 dimensions each. The heads' outputs are concatenated and blended through a final linear layer.
+
+The notes use the sentence "The detective followed the spy with binoculars" to illustrate ambiguity. A single attention map represents one pattern of relationships; multiple heads can represent different learned patterns.
+
+```mermaid
+flowchart LR
+    X[Input representation<br/>512 dimensions] --> S[Split projected representation]
+    S --> H1[Head 1<br/>128 dimensions]
+    S --> H2[Head 2<br/>128 dimensions]
+    S --> H3[Head 3<br/>128 dimensions]
+    S --> H4[Head 4<br/>128 dimensions]
+    H1 --> C[Concatenate head outputs]
+    H2 --> C
+    H3 --> C
+    H4 --> C
+    C --> L[Final linear layer]
+```
+
+### MHA, MQA, and GQA
+
+| Attention type | Query-head / KV-head relationship |
+|---|---|
+| MHA | Each query head has its own key/value head. |
+| MQA | All query heads share one key/value head. |
+| GQA | Multiple query heads share each key/value head. |
+
+With 32 query heads and 8 KV heads, each KV head serves 4 query heads. The source's per-token, per-layer example assumes a 128-dimension head and FP16 (`B = 2` bytes):
+
+```text
+MHA: 2 × 32 × 128 × 2 = 16,384 bytes
+GQA: 2 × 8 × 128 × 2 = 4,096 bytes
+MQA: 2 × 1 × 128 × 2 = 512 bytes
+```
+
+These are simplified KV storage calculations for the stated assumptions; they are not total model memory estimates.
+
+## Cross-attention
+
+In an encoder-decoder architecture, the encoder processes the input sentence. The decoder generates output tokens one at a time. Masked self-attention lets the decoder use its own preceding tokens; cross-attention lets it use relevant information from the encoder output.
+
+The decoder supplies the query. The encoder output supplies the keys and values. The encoder representation remains available while the decoder's query can change at each generation step.
+
+```mermaid
+flowchart LR
+    subgraph Encoder
+        I[Input sentence] --> IE[Input embedding<br/>and positional encoding]
+        IE --> ES[Encoder stack<br/>self-attention and feed-forward]
+        ES --> EO[Contextual encoder output]
+    end
+    subgraph Decoder
+        T[Previous output tokens<br/>shifted right] --> DE[Output embedding]
+        DE --> MS[Masked self-attention]
+        MS --> Q[Decoder query]
+        Q --> CA[Cross-attention]
+        FF[Feed-forward layer] --> LP[Linear projection]
+        CA --> FF
+        LP --> SM[Softmax]
+        SM --> N[Next-token probabilities]
+    end
+    EO -->|keys and values| CA
+```
+
+![Encoder-decoder Transformer architecture showing encoder self-attention, decoder masked self-attention and encoder-decoder attention](/ai-llm-foundations/images/attention/machinecurve-encoder-decoder.jpg)
+
+**Source credit:** [MachineCurve, "Introduction to Transformers in Machine Learning"](https://machinecurve.com/index.php/2020/12/28/introduction-to-transformers-in-machine-learning/), citing Vaswani et al. (2017). The diagram above it is an original Mermaid redraw.
+
+## Why masked self-attention comes first
+
+The source asks why the decoder performs masked self-attention before cross-attention. Its explanation is that the decoder first builds enough context to form a query, while the encoder processes the full input sentence and produces a contextual representation. The query then enters cross-attention, where the encoder's keys and values are used.
+
+The source's final sentence is incomplete. In particular, its last phrase, "The defining diff of Cross Attention", is retained in the source audit rather than completed here.

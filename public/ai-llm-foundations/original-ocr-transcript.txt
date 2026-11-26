@@ -1,0 +1,1489 @@
+Memo No.  
+Mo Tu We Th Fr Sa Su The IDEA BEHIND A1 Movels. Date  
+/  
+to.  
+B  
+Ch  
+GPI- Generative pre-tramed Cransformers; LLM - Large Language model  
+Tokenization, a model breaks your prompt into pieces, not words, not characters, sormatting  
+In between, a token is the smallest unit of tend a language mudel works with  
+How Do Teamsformer based language models tokenize multilingual tosel, compute  
+ambeddrags, and are back-propagation to generate Unbelievedbly human-like response  
+This is achieved via BYTE-PAIR ENCODINCE (1994 P. Gauge), a Dala-compressan  
+teefmique. The idea is simple, guen a sequence of bytes, find the pair that uppaces  
+more frequently and replace it with a new symbol, essentallly compressing  
+data  
+Vocabulames for neural machome frondlation. tokenization im 't just preprocery  
+by finding common patterns - it was later used as a perfect solution for building  
+It has neal consequences we loken count determmer cost --- loken commt  
+determme what cam fut into the contorel and every model has a more contoret com dow.  
+Every tokenization algontem passes data (inputs) from a Roguler Expression to  
+Split it up because Bpe never morges a-cross-word boundary  
+boundary a kotorola  
+The Indurdual no of times a tokon appeens becomes its weight. How often it occum?  
+a You shall know a word by the comporny it keeps" this idea u known as  
+a  
+DISTRIBUTION SEMANTICS: Every model begms processing tokon, by mapping words  
+into a vast numoncal space where neighbors share meaning, and those mappmys one  
+Called EMBERDINGS. first of its kind, predicted next words based on its neighbours  
+A VECTOR is a list of numbers that identify a port in high-dimensional space [x, y, z JBD  
+3D  
+Unfortunately embedding require for larger dimensum than 3D; Gp1-3 wee 12288 D.  
+Words with Similar mooming and up as nearby points we Happy 3 Joyful one closer  
+11. 3  
+We can measure exactly how close two rectors one using a formula called  
+COSINE SIMILARITY- which essentially looks at the angle btw 2 Vectors  
+A score of I moome they are Idonticul, an a score of Omeans they are not Identical.  
+* the gead of making word embeddings is to Rop, words a Donse  
+1  
+Sive that similar words are closer to the embedding spans. Vector while making  
+TRANSFORMERS - is a type of Neural Network, at it to handweno loved, it entirely matrizies  
+multiplicetur. Bunch of attention and food-forwarding initiates Doop-Learning.  
+PROBABILITY DISTRIBUTION: The Output of a Transformer Op. is a prob duto.  
+which is essentially a score for every token in the vocabulary (content) those Raw scores  
+ome called Loaizs -To turn this Logels into probabilities, we use SOFIMAX  
+The temperature vam able, a low Temp results in a very predictab he output  
+and a high temp value, results in a mone ~  
+for Execumple of we pass & Temp of 0, the transfomer will product the excuct same  
+fason, every quen time. The Top p vonable essentially Shrinks down  
+the possibly het of next token. Those two parameters are what allows us to  
+generate different output from the same Input prompt.  
+, less prea m  
+  
+Mo Tu We Th Fr Sa Su  
+Memo No.  
+Date  
+/  
+AUTO REGRESSIVE LOOP: It doesn't know how the sentence ands when it chants  
+operation, for every coherent paragraph from cm 14m amargas one bloed spot  
+at a time the model has zero morong in-betw requests. The Conversation hubory  
+is the actual momory of that convonations and that is fed info the loop.  
+The context widow is all the Tromsfomen seer when it process  
+procesie tokent  
+FINE TUNING: This is a secondary phave where we take om exceeting modal  
+and then pass it through a new set of traming data le massive refined but  
+Question-answer & Sontences and phrases: paragraphs and  
+4  
+am  
+of  
+In the style of what we wont the chatbot to actually respond in, we clowly  
+fme-tune the weights of embeddings in the model so that its output actualy  
+ques us a more of a chatbol like response rather them a forney auto-complete  
+Fmally, the fime-timed model your the one-mone step of turning known as  
+"RLHF-Reinforcement Learning from Hamam- Feedback" essentally real people  
+are hoved to rank down responses of the model. Good Response Rank high  
+TOOLING / AGENTIC WORKFlow: List of available tools in Jerons and how to call them  
+in the context of a Requoit. Too descriptum tells the model task they cam perform  
+by calling on Tool pared with a HARNESS like a code editor or chat App•  
+Other forms of Improvement Include mixture of Experts and Thinking modes.  
+MODEL CONTENT PROTOCOL - Exposes 3 mam types of capabdities to om AI client.  
+1. Resources - Records that the AZ com read to gather more context  
+20 100hs - Executable finchun / commande the AZ cam Ingger to take action  
+3. Prompts - Reusable templates or workflows designed to help AI Interact with  
+Specific tucks consistently. Mcp pies a simple Chant-soner model  
+The Hortelant A1 runs am mcp client  
+wand- The map server seperat program runs loculey /romitaly,  
+4  
+- Dynamic Discovery - when An AZ connects, the sorver advertungs foods by data avanta  
+-  
+over local store they talk to each other wring standard messages-Joon Rpc  
+over local standard Input/output (Std10) or remota web connection.  
+TOOL USE: (rep, Is, pud, awk, sed, find, nehirat, ping, & many other command line tool..  
+• Internet Search could potentually introduce tokon into the Contored Window  
+A model is Not the Agent: A model com reason, generate, compare and choose  
+But an agent must also interact with a Real Environment, it also needs to  
+•Understand the task, find the relevent content, select and use knots, procome state.  
+• Respect permusions, Inspect the Result, Recover from facture, prove that work is comple  
+The model is the Reasoning Engme muride that system.  
+you  
+The Harness is Everything that makes the Reasoning operational.  
+ask the Same agent, in the same contusel, to double check to work.  
+It often preserves the assumptions that created earlier fastumes and my faker.  
+  
+Hurnam Feedback  
+Memo No.  
+Date  
+Mo Tu We Th Fr Sa Su] Reinforcement earning Viad  
+In the process of Romforcement Teammy, the model teens diffideas,  
+Incentiving thinking Capabilities in LLM, via Remforcement Leemarry. RL.  
+Benchmark METHODOLOGY.  
+CATEGORY  
+Simple Interaction  
+File Creatin  
+File EDITING  
+MULTI-FILE TASK  
+TOOL CALLING  
+1001 CHAINING  
+LONG CONTEXT  
+REPEATED TASK  
+CONCURRENT TASK  
+TEST  
+Exact Response & Basic Instruction following v  
+Create a Requested file correctly  
+Make precise charges ut out damaging Unrelated content  
+Coordmate Changes Across Several files  
+Correct tool selection, arguments, paths, ordering & result Intepretation  
+Correctly use Results from previous tool calls  
+Preserve Important Instructions, Repo Into, multi-turn Continuity  
+Measure consistency, if some task succeeds across repeated runs  
+Measure Completion rate, (atency and memory  
+SUSTAINED EXECUTION Detect errors, timeouts and memory mitability toe Oom failur  
+MEASUREMENT REPORTING  
+•  
+mooker  
+TASK COMPLETION RATE - Whether the Request work is completed  
+Tool-Call CORRECTNESS RATE - Whether the agent invokes tools & arguments correctly  
+First-Attempt SuCCESS RATE - How often retnes one Umecessory  
+REPEATABILITY RATE - whether the same tusk succeeds across reported nuns  
+ERROR and timsoUT RATES - Exception, Recovery, Request Completion Reliability  
+Oom Incidence & RECOVERY - Cpu momong exchouertation Incidence and Recorry  
+CONCURRENT TASK THROUGHpur  
+PERFORMANCE DEGRADATION  
+  
+Mo Tu We Th Fr Sa Su A1 NETWORK INFRASTRUCTURE  
+Compute: (TFLOPs) How much math com be done?  
+Memo No.  
+Date  
+Capacity : (Memory VRAM) RAM) where Gput URAM 27 Cput RAM  
+Band width (4/0) 7B/s How much data can be transferred?  
+EDECORE]  
+Model Sowon such as VILM, byth with Pyforch that load the treme Pomer  
+Kay-Value Cache a high speed memory structure in AZ Infra that stores the Intermediate attentern  
+Koys and values generated during auto negressive transformer Inforence. Simply put froms format.  
+[ PREFILL]^KV Cache >  
+Read the Promopl  
+One big burst of math  
+* Commite hemy  
+How do we deploy and  
+Wiste the Answer.  
+Re-Read the model, over & over  
+Re-Read the model, over & over  
+memory + bond width beary  
++  
+a  
+SHARPS-practice of splitting  
+large AI model, its parameter,  
+or framming Inference work load  
+accelerates or cluster nodes.  
+multiple hardware  
+scale A7 Model Servers in Clusters (Pods → KUBERNEZZES  
+CORE SHARDING METHODS FOR AI/LLMS  
+• DATA PARALLSLISM - Each dlevere holds a full copy of the model 3 procases a diff mini-batch-  
+• TENSOR PARALLELISM-split hom dial matre multiplication of tensor computations across Gpus  
+• Pipelme PARALLELISM - Avsigns diff segmental layers of a deep neural network to doff apu.  
+·  
+Layer sharding (Inference)- during serving, Imoor weights) layers are distributed so dences fetch/  
+compute only what they need for a guanchap. All overarming Mernors Imitation of a  
+Ja  
+When a large longuese model generates a token, it calculater now query, key and value vectors, and also  
+attending to all poor key heys and values, however tastead of Recomputing part token (poor keys (el)  
+-token Representation for every single new word or step, the model saves them once and Reuses  
+them, turning quadratic (O (n²)) Compretation growth into Imoor grouth (OCA)). (However, as  
+Contant undow erepond to lost tokens, the KV cache brumes a primary bottleneck as  
+the server must store ky cache actuators for every token in the Conversation History  
+PROPERTY  
+Mam task  
+Every model weights Read  
+PREFALL "ONCE PER CONTEXT" DECODE "ONE TOKEN PER PASS"  
+Process Input lokens  
+Generate new productions (zokens)  
+Sequential across generated positions  
+Processing Pattern  
+Porcallelizable ainers Input portions  
+Attention  
+Computation  
+Processes Prompt positions  
+Processes new positions agamit cached history  
+ky cache  
+Builds/ Extends Cacha  
+Common Bottlenecks Compute 3 Memory, depending  
+on prompt **↳** Implementa on  
+Extends Cache Merementally  
+Frequently memory bandwidth at low batch  
+Mam ferf Metni Time to first loken / prompt proceum Speed Inter-token latency Generation the  
+Prefell is Compute-listumine because procesing a large prompt com trudlve Substansted matrise  
+Ops  
+over many token positions, maomobile Decode is memory-Intensive because each now  
+boken requires the model to use its weights againe, while the amount of now mathematical wor  
+for a Songle sequence position may not be sufficient to saturate the Cipu's compute capactis  
+  
+Dishubuted syllom for Transformed barad Generalne Models proposed  
+ITERATION-LEVEL SCHEDULING - A mechamum that schedules execution at the  
+gromulansty of Iterution (Rather them per Request) alve benown as Contmous Babeling  
+PREFIX  
+PROMPT CACHING  
+In Batching, wo can't change the cummel batch (Slots) of Request  
+being prowessed: Requests that have finuched earlier than  
+other Requests in a batch commt retum to the client,  
+ANT CONTENT COMPACTiors  
+white newly aried request have to ward until the current soft cts size, lotal (tx cound  
+butch completely finishes atom ETA equal longest tack.  
+bytes moved  
+tstep = max bandwidth  
+1315  
+Operations + toverhead  
+peak  
+1F Lop/s  
+WHERE DATA LIVES? Fast and Small →→ Big and slow,  
+SRAM  
+where Kernels keeps them  
+3  
+Tens of MB file it's working.  
+20/40/40 weights and the KY Cache  
+HBM Gou  
+much slowes  
+Cpu Behind PCIe where engines com spilla cacho  
+PARALLEL SLOTs  
+U₁ U₂ @ Us Uy.  
+x  
+BATCHING  
+CONTINOUS BATCHING,  
+•nyaamic Entry & Exit of slots  
+• ASYNCHRONOUS Operation  
+Vs Static & DYNAMIC BACHA  
+FRAGMENTATION  
+Other Cipu  
+NYLINK  
+  
+Mo Tu We Th Fr Sa Su  
+MachinisPic Inter Prebribelity.  
+Memo No.  
+Date  
+Mechanistic Interpretability & Understanding how a neural malwork's Internal computations  
+relate to its obsonable behaviour. Below are 2 contemporary methods for A Boletoration  
+• Inference-time Intervention: A model component computes on activation. The computing  
+is Intercepted, and its contribution along a selected direction is removed before the fomond  
+Pass Continues. The Interventum acts on Intermediate values while the ride.  
+•Weight Orthogonalization: The nelevent weight matches are mathematically transformed  
+So that their output no longer contributo along the selected Irection, under the  
+tromsformation's assumptions. The Intervention acts on stored model parameters & weights.  
+Neither should be confused with ordmans prompt Engmeening fut returning a mold  
+through gradient-based fine-tuning.  
+Consider a Smplified Transformer Model. When it recomes a prompt froma Iver,  
+food it does not simply look up a responce in a database. It converts the prompt into lakens  
+which are then further represented as mymorial representations (lactors in space  
+fransformed through multiple neural netourde layers & calculates prosalachitas for the  
+nexet token. A simplified Views so  
+Vector u om Ordered Collection of numbers. by a tromsformer, Tokop's hidden pops  
+is a Vector whose dimension it determed by the modelonchita come  
+Real models commonly have hundreds or thousands of hidden donde concepts.  
+these  
+dimensions do not generally comespond one-to-one ut human readable concepts.  
+mitoad, learned hpformeture com be dufributed actory Combmatures of ammonturns  
+A model Internal Representation is not a sample lut of vorum nommed featumes  
+PROMPT TokenIZER Text Token 117s → Vectors  
+MOKENIZATION AND EMBEDDINGS  
+VINPUT Tε227)  
+keal!  
+RESIDUAL STREAM  
+FRANSFORMER LAYER  
+Attentum, MLPs. Residual stre  
+Normalizatum, Repeated momy  
+a  
+Soft mone  
+(OutPUT LOGIES) "PROS Disko"  
+A Score for each possible net bokon  
+a text is selected, generatorn  
+Cont'd  
+An Ordmany heforence Request uses the exculny model paremas  
+An Actuation Interventum comalter in Computation without Teal SELEE Pearl,  
+Permanently changer the model parreras  
+WEIGHTS: Learned parametore stored in the motel  
+u The fired Curcuitry of a machine  
+Actuations: Intermediate values computed during a forward pass  
+Signals Currently flaving through that (rrouting of a machine"  
+Inference: Running Soming the Model to produced a productors (Output)  
+Operating the  
+Actradtion Intenention : Changing Intermediate inhess during a forward pars.  
+Weight Modification: Changing stored porpanetons, chong as the model itself.  
+  
+[] Actuation, Alteration, & Residual Spray  
+Mo Tu We Th Fr Sa Su  
+Memo No.  
+Date  
+/  
+Activations: one Intermediate numençal representations that flow thrms a transformers  
+Layers.  
+Attention and other learmed operation transform these Rope, allouring Info  
+from different token portion to influence one another. A Residual stream as a  
+"Contre pathway them which info is corred & updated ceroses fromsformer layers.  
+dhe tokenizer Cormort. the text into Token 171. Each token positum gets a mumencel  
+Repe, which is then transformed as it passes the the neural network.  
+Each position has its evolving vector Repz.  
+ATTENZION: The model compates how Info from other portion com Comtubute  
+& Rapz.  
+to gmm  
+Mip & Residual position. Cale by projecting tokens into latent Vector Space  
+update Repe, preserving and.  
+Comb momy Info from previous computation. The model develops contextual ago.  
+that helps it predict an appropriate continuation. Muth layer perceptron.  
+Por three Durmet thys to Understand:  
+A) Learned Associations in the Weights.  
+a Feed-forward Networks  
+an Achhal Neural Network  
+framed by Back propagation.  
+During trammy the model parami (18) am adjusted to capture statutical Semantic  
+resurtontigs if language. the learned porrameton Influence how Rep, one from fore  
+6) Conture fual Interactions through Attention:  
+Contaretual  
+to Info  
+Attention allows a token's reps to incorporate hafs from other token position.  
+the model calculates thy using learned query, key and value  
+query, key and value projections.  
+c) Dushabuted Representations?  
+The R ship btw Seuimby's Deforme need not be enwuded in ono spoutre naceons.  
+it com emerge from patterns duttributed across many dimenicone, layons, pathways.  
+An Intervention does not have to detect that the model is about to refuse.h  
+It can be applied at a predetermined layer and position during every relevant  
+com  
+forward pass. Imagine that pm actuation vector at some layer is X, suppose  
+revorreters have identified a Candidate Refusal-Related direction. They  
+Corn transform the actuation so that its Component along that direction is  
+Cm X = X - (xof) f. The newl  
+direction •  
+the Intervention can therefore alter the model's compulation prese X' rather /  
+over of no separate  
+refusal defactor has fired. Ingmal Actwortion  
+Original Actuation -Intervention Modified Actuation  
+Computed by current lox layer. Remove Component along a dracter passed to subsement Activat  
+Intervention is Applied to an Internal Rep2, not directly to the final leat Broch  
+The Important idea is not supply to delate a refusal-related porramelor. Instead,  
+the researchers Identify a direction in activation space and use a projectum.  
+Op to supproper & Actwatums are computed representefum, Camryed &  
+frons from Information during Inference, and as such. Inference time  
+Infernention changes the computation as it runs. It modifies Selected Intermed  
+  
+**四四四**  
+**イ**  
+•  
+Mo Tu We Th Fr Sa Su  
+NOT TO TO THE TO Wought Orthogmalization  
+Memo No.  
+Date  
+Weight Orthogonalization changes the Tremelormation strelf. It mochfies a matrix  
+so that the relevent output component is suppressed by construction.  
+the Come idea u moving a projection op from the outpal of a matrix multiplication  
+In the matne itself. In maths, what does Orthogonal nahon mean  
+Two Vectors are Orthogonal of their dot product is zoro such [a.b=0.]  
+For Non-Zoro Vechim, this mean they meet at a male angle.  
+Orthogonalz- means transfer South, so that it is orthogonal to a chosen dration  
+or sel of drechons. But we need to be precise about the Object being from  
+Activation Orthogonalization & Trametown quector comparted during inference.  
+Waight Orthogonalization: Prometorn a leamed parameter matrize so that its  
+Output has no component along a selection direction & Refusal Related Directions  
+What does a Weight Matrise Actually Do?  
+Prampform  
+produce  
+Suppone a layer Recenas a Vecher X and applies a matnx W: [y=Wx]  
+Thook of W as a leamed Transformation. It takes an hypout Vector and  
+an output vector. In a transformer, certain matrices produce contributions that  
+To Cortion more  
+added to the residual stream. Those one relevant to the Refusal-Drector  
+Now Imagme that the Output y has a component along a donation associated with  
+Refusal. The Queshow becomes ? Com we modify w so that its output no  
+longer contume a component along that dimation ? YES.  
+&  
+d  
+Construct a mod dimensional Artifactal Assumptions, we com  
+Under the appropret  
+W'.  
+Let & be a unet vector reps the direction we wont to remove...  
+Forst we define a progation Mature Pi= 1-8; T  
+This moltre remover the component along tove &  
+Now apply it to the output of the Ongmal weight mahore: y = P₁₂ Wx  
+Because Matriz multipliation as assoce ulme, we com write:  
+Define the modified weight mutme & W' = P₁W  
+therefrom: W^x = P+ (Wx) that is the  
+= P₁Wx  
+y = [P₁W)x  
+key mathemated commack  
+between the 2 approachge. The ongmal matrix produce an output, and the  
+projection removes  
+remaal  
+the selected component. Alfomaturely, we com  
+Incorporate that projection hoto the malyx offelf.  
+barbate that is the conceptual lindge petoresa huf fame Interner for 13 Weaght One  
+Weight Orthogonalization builds thes Operation Into the mains that produces  
+the output, rather them requiring a separate projection after & matrix rum.  
+The Imitation of thy excumple is also worth Undertaley's a refusal direction  
+usually has many dimensions, and model computations any non-mer 's  
+dishibuted across multiple bayars. hemorning me conyanent does not  
+guerrantee that the rest of neural network commut produce a refusal  
+neuromony  
+networks como produt for not goin  
+  
+Mo Tu We Th  
+Sa  
+Memo No.  
+Fr | SO | SU | TRAINING UNCENSOR Strup Agha Tus Wate  
+Inference in the prosses of wing  
+In the process of using a trained model to make productions on new clata.  
+This proven can be compute infensive, running on a dedicated (exchemel sonaya com  
+be on Interacting option, the huf_mub library modes a confred bath.  
+w to nen beference acres muchple gommies for models hosted on the off hips.  
+Inference proudess Inference Endport - horal Enefront  
+Ponograph  
+Sentences Pinares  
+and  
+nm  
+Ser  
+Instruct Dataset is built of composed of questions and answers, and when the  
+dataret contume answers where the AI model u bong coy/outnight refurms  
+(called Refusals) then the but loams how to refare, and under what  
+Corcumstances to refure and how to word the refusals. Il teams Aliment.  
+ABLITERATED: is an artificial Intellyonce longe language model, that has been  
+modiffied, to remove or Reduce its brutt in Safety Refusals or Curand Rails.  
+Abliteration uses technique that busually deactivates refusals by removing  
+or bypassing a layer they dinovored that momages refusals. Maanitule  
+UNCENSORED MODEL's: are usually tramed ut new data so rather that  
+bypass the refuccal (capon, it taught to just not refare.  
+The Refusal bebravour is mediated by aspecipe direction in the model's  
+Residual stream. If we prevent the model from Rep, this arrection, it  
+loves its ability to refuse request.  
+Abliteration identifies a specifi's "Refusal direction" (or activation pathway) honda  
+the model's neural network and edit its weights (Weight Dethogonalization),  
+suppress that bohanom via(Inference-time (atomention)  
+or internal  
+Repz  
+to  
+Data collection: Rum the model on a set of harmful, and harmless Instructions.  
+Record the residual sheam activations at the last takon position for each  
+•Mean Difference: Cake the mean diff btw activations of harmful 3 harmless Instruction.  
+this gives us avector Reps the refusal maction for each layer of model  
+Selection: Nommune these Vectors & evaluate them to select the Soogle bort Refersal Druck  
+Once une identified the best "Refusal direction", we com ABLATE IT, Effectualy  
+Removing the mode!!, ability to represent this factume. The con be achieved  
+through Inference-time Intervention or weight orthis milizatora.  
+Weight Orthogonalzalin landres modifying the model wughts Imeetly. By Orthogonall  
+the component weights with respect to the refusel drachon, it prevents the mockel from  
+sorting to the direction Algotother. This is achivered by adjusting the matrices this  
+wute to the mendual stream, ensuring they don't contribute to the refural dra  
+  
+**କ**  
+2  
+M.  
+Mo Tu  
+No To We Th Fr Sa Su Hard Warre Economies of LLM₂  
+L  
+• MODEL ARCHITECTURE  
+Memo No.  
+Date  
+Layors, Attention, ssm, mLp, Hidden Dimensions  
+• MODEL PARAMETERS •  
+Weights, Tensor shapes, Number of parameters (B)  
+• QUANTIZATION  
+/  
+Fp16, Q8-0, Q4_K_m. Numenical Representation  
+• RUNTIME MEMORY ALLOCATION •  
+Weights, kv cache, ssm state, Compute Buffers, Graph Buffers  
+• INFERENCE OP EXECUTION.  
+Profill, Dacoda, loken Generation, took Calls  
+• OBSERVED SYSTEM BEHAVIOUR.  
+Latency, throughput, Context Capauty, Reliability, Completion Quality  
+Home & how Individual architectural decisions affect the system  
+MORE LAYERS. - More porrams and computation  
+Larger Hidden Dimensim - Larger projection matny, and actuations  
+More Query heads- changes Alteration computation  
+demand  
+1 Mme Key / Value Heads - farger Ky Cache usage  
+Larger Read Dimension - hoger attention Repz and cache  
+More Full-Attention Blocks - Mong Altention compute and Ky-cache.  
+More Ssm Blocks - Different state and computation requirements.  
+Longor Content - Mone ky cache usage 3 potentially more prefall computation  
+Lower-bit Quantization - Lower-weight storage Rymts, not accuracy trade off  
+V Longer Butch Size - more concurent computation & working memory.  
+this matters because an A1 chatbot architecture has multiple layers of resource consupor  
+Gradio Library (open-source Open-AI style compatible Chat Gut) recomes a request  
+- Our Open-At Compatible adapter constructs the model Rayload  
+-The Sagemaker thuggimfove proxy forwards the Raquell to appropriate Endpoint  
+(lama, cpp (or transformors) processes the prompt (ne tokenize, Embedding, Tramsford)  
+- the model performs prefill →the model generates lokons  
+•Your agent executes a loot call → Tool results ome added to the compensation  
+the model continues generation the agent comments the task or handles feeling  
+the Cypu is principally responsible for model beference, not your entre agent systems  
+four Imitations to obsence and troubleshoot.  
++  
+YRAM Capacity - mouffrent apy memory  
+A  
+Windpro  
+Contorit Capacity - Request exegends supported lokop windo  
+Compute Cappaty Insufficepl procestimy thingshoot, slaw prefil | Comor  
+Agent Orchestration - Modal fool Transaction fuils  
+  
+-  
+Mo Tu We Th Fr Sa Su  
+Memo No.  
+[2] Multi-layer PERCEP FROM (MLP) Dato  
+A multilayer porceptron (MLP) is a type of Artificial Neural Network (ANN) we  
+Consists of 3 types of layers of Interconnected nodes  
+•Input layer- we Receives the rave Input  
+-Hidden layor - Intermediate layers who prommany computatum happens, nodes cambrix  
+Inputs wt learned weights braces parsing them this non-Imour Acturation functio  
+Output layer- produces final prediction!"  
+Ito key charactenches include being fully connected, every neuron in one layer is  
+connected to every neuron in the next layer. Truined with Back-propagaturs-  
+MLPs Jeam by comparing them prodicton, to actual targets "Calculatory loss" and  
+adjurting them weight backword the the network using gradient Descant  
+S  
+* think of om A1 model as a compututunal system composed of Interconnected Operatio's  
+A model porrormeters (B) are learned porrains dufabuted across diff components:  
+• Embedding Matnices• Attention projections. MLP or Feed-forward Networks  
+• Normalization params Output projection matrices other Architecture components  
+The Architecture determmes how these components are errranged show Info flows the them  
+In LLM, attention is calculated by projecting to kons Into em abstract, high-dimensimal  
+latent vector space, le as an altuntun block resolves "Contoret "eig determing  
+If the word 'BANK" means a Riverbank or a foramural bomk, the resulting  
+attention weights act as a geometrie displacement Vector. It physically pushes  
+the original learned word (in ito parameters) embedding, toward a new directional  
+cluster in the semantic space ()  
+A Transformer model is composed of repeated computational blocks/nodes.  
+A Block us not necessanly an Attentum layer, some architecture contern blocks.  
+with attention, some contain Blocke wt State-space Operations to some ore  
+Hybrid  
+ATTENTION Contextual Information Exchange" Computer Rlship blue loker position  
+Global - FULL ATTENTION: This allows each token portion to attend to all permitted pruraw  
+• token positions, for a seg of length N, attention score matrix has approne NXN entries  
+Local - Sliding. Window Attention": "This restrets the number of previous positions that  
+a token corn attend to. Imagine a window of 4096 lokens.  
+A token com we Info from the permitted preceding 4096 postions rather than the  
+entre sequence, miteed of attending over the entre sequence, attention in  
+constramed to a local windows the approne attention computation becomes (NW)  
+where N = Sequence length and WE Sliding window Siza  
+thu can  
+**と**  
+substantzually reduce attention computation for long sequences.  
+However, it changes the reformation - access pattem. A loken cannot directly  
+attend to orbitranly dufont takon positions the that porteuilom  
+loce-Attention Operation.  
+**٤**  
+  
+EE  
+bm  
+fin  
+ks  
+**ظيم**  
+m  
+immy  
+tion  
+00  
+mes  
+1)  
+Output Ye  
+Q-what  
+- what the lokcon as looking for  
+STATE LACE-1)→ State he stole het+i) (K- what the Token offers  
+he→→ State  
+lv- Actual Info passed along  
+(fined S120)  
+Mo Tu We Th Fr Sa Su  
+xt Input  
+Memo No.  
+Xetti) Date  
+STATE SPACE MODELS & thus was a diff computational principle, misteed of Explenty  
+Calculating attention 6 two every part / some pair of token porchons, it mantenime  
+I  
+and updates a state that carries Information thru the sequence. The simplified shorta  
+formula he = Ahen + BAE ; YE = C'hy  
+where 24+ - Cument Input, he - evolving intomal state  
+from the state  
+A and B Control state evolution & Input Controbution; C-produces an output  
+5sm Unlike regular a tuntun, updates a Recument state that cames Info forward.  
+3sm compressal context into fixed size hidden state h that is updater recursively  
+at auch step. using learned parameters to process new inputs & generate outpat  
+The contral motratum behind by hand architectures where engineers Comborne  
+FULL Attention / Slidny Wadow Altenkun mix with state-space models ssm.  
+Full attention offers flexible access to previous token Repz, but it's compute demanda  
+Increase substantially not sequence langth. Ssm Combmed computation com proude  
+more efficient sequence processing and stata updates.  
+A hybrid architecture Combomes those approaches, attempting to obtors weful  
+long-range contactual reasoning while reducing the cost of applying full attention.  
+ATTENTION HEADE Is an Independent attention computation operating on learned  
+projections of the model. Representation, Rather than having one enormow attentorn  
+'calculation, the model can have multiple heads, each wit its own learned Q, K, V projector  
+→ QUERY HEADS Q- a query repz what a token position is looking for in other  
+parmuted taken positions" what pieces of Information is relevant to my cumonl  
+→ KEY HEADS K - key repa Informatum used to determine how relevant a portuar  
+token  
+position is to a Query "think of key, as INDERED Description of available  
+Information Ive Attention calculation compones Quenes with keys.  
+→ Value Heads V- Value cares the Information that gets Incorporated into the  
+Output effer the attention weights have boon calculated.  
+Quenos, Keys, Valves are loomed vector projections, not litoral Questions, label, DB records.  
+Multi-Head Attention [MHA]  
+Each Query head has its own key's Valve Head  
+Runamy in porellet, at once  
+Multi-Query Attention [M QA]  
+All Query head: shome a single key Value head  
+[GQA],  
+GROUPED-QUERY ATTENTION  
+Multiple Query heads shone one key value head  
+Key  
+The PROCESS IS:  
+1. Generate Quenes from lokons  
+2. Generate keys  
+3. Comporre Quenes agamet  
+4. Cale Altention Score  
+3. Normalize those Scapel  
+6. Use them to combine Value.  
+of every Query head mamtamed Independent Key Values, the model would need to shore  
+More Information for every cached token, GQA reduces the number of KY heade  
+and there time reduces KV-cache, ngmnts. It also reduces the size of the key value  
+projections relature to conventional MITA, although the areact compute savings depend.  
+  
+A Hentun (Q, K, v) = Saftmaxe  
+Mo Tu We Th Fr Sa Su  
+(QK')V  
+- Are  
+(west beat)  
+/  
+Memo No.  
+Date  
+Head Dimensions The number of numencal dimensimms allocuted to each attentum Hand  
+we if thead = 256, A I head conterns a vactor of 256 numbers likewise Knead > Yneed  
+If our reported. Q bead as 244, the attention query Rapz has a width of 24×236=  
+6144 dimensions, the combmed Key Value Rapz has a width of 4×256 = 1024 Dra)  
+The hidden size is the width of the model. moms Representation.  
+Fede  
+ben A  
+CONTEXT LENGTH; the number of tokens the model can process within et supported wandow  
+Framing Context: Sequence lengths supported or used dummy training  
+Runturne Content: Content Capability allocated or configured by your Inference Server  
+Model Contact Capability: Mancimum content supported by the model architecture.  
+Why can't we use the model's Reported freimmy Contant dumny Runtime?  
+-Because Content length affects memory and computaturnal requirements  
+- For full attention models, longer sequences Increase attention computation:  
+- For from former attention, the KY cache also grows of the number of cached tokioms  
+- For 55m Blocks. Recument state & associated buffow home their own memory Rants.  
+there are also positional encoding considerations, model specific Irmits & performs  
+Imuts. A model tramed ut 263K contend windows is not necars only economical to  
+run at 2621 on a porticelor apu. A model com bave sufficient apu memory and  
+stul feed a Regnest because it's contarel capacity is Inefficient.  
+Quantizations the process of Rop₂ numerical values using lower-precision mormancel fat  
+A neural network weights  
+the  
+During Inference, the cpu must shore and Operate on these values, therefore  
+one just numenical values Sometimes occupymy upto 16 bit  
+The pression used to Represent them has a d meet effect on this Charactember.  
+• Model storage size • apu memory consumptum • Numenical Accuracy  
+Memory Bandwidth Regurements • Computestinal throughput 11F1/1ps  
+A higher pressun Repz com retam more numencal detail. FP 32, Fp 16, OF 16  
+A lower precision Repz stores only an Approximation. Fp8, Q8_0, Q4_KM  
+WHY DOES Quantization Reduce model size s  
+8  
+jo for a model Contaming several ballum pararns • Storage in Bytes PN of params X bil  
+Quantization makes it possible to fut substantially larger models into  
+Limited hardware resources by introducing numerical Repz approseimation  
+which may affect models productine accuracy since they presome loss numerical Imp.  
+A  
+* WHY DO WE Deliberately leave copy memory unallocated??  
+Because maximum memory allocations is not the sorme as maximum system  
+performance or Reliability. Your Inference somer is runnny, saffroome system.  
+It needs room to exquite ope, Respond to chomping workloads, "manage allocations  
+other apre processer cuon Runtime allocations, memory fragmentation, and.  
+Graph-capture Rants can also complicate memory  
+availability  
+t  
+*  
+  
+Hand  
+hed  
+D  
+da  
+fot  
+et  
+3  
+its  
+A  
+Mapu + Sme GGUF  
+Memo No.  
+Mo Tu We Th Fr Sa Su MODEL STORAGE VS Gpu Capate  
+/  
+An Inference ong me has more to do than just shone weights Claormed parameters)  
+It also need, memory for [KV Cache; ssm state; Computaturnal Buffers;  
+CUDA Craph buffers! Temporary Actwotions: Runha Metadata; apu Allocations]  
+A Simplified memory allocation model is  
+Malagament  
+Mweights  
+Motel  
+Required Params (B)  
+weights + Mky + M compute + Mcuda + Mother + M Free  
++ Model WEIGHTS: These one parameters loaded into the Gpu memory.  
+The amount of memory consumed depends on quantization, epploading, Pensor allocution,  
+and its runtime implementatum. Generally the longest relatively persistent allocation.  
+* Key Value Cache: During Autoregressive generation, the model repeatedly needs Info  
+from previously processed tokens. Rather than computing all previous pays s  
+Values at every generation step, the engine com return them in a KV cache.  
+Mkv = 2 x L # attention X C# cached X HIV # of heads X dheed X Bytes  
+1 for each k 3 layers  
+It excludes ssm state, Cache Alignment, Matudata, Allocation Overhead and Element  
+Implementation specific differences. It assumes the Reported attention configuration  
+applies consistently across Blocks.  
+tokens  
+KY  
+**ર**  
+Por stored  
+Ky mommy depends on attention architectine, KV-head count, hoad demonsun,  
+Cache precision, layer court and contract length. Reducing KV Usmy GQA  
+An ssm doesn't necessanly manturn the same full por-token Kv cache as a  
+Conventional attention block. It has its own state-management requirement.  
+Instead, it may mamtumn recurent states, convolution states, Arch-speche Tensow  
+the exact size depends on the particular ssm Implementation and its dimensions  
+* Compute BUFFERS: lemporary storage for Intermediate Computations, such as  
+- Attention Calculaturns - MLP Operations - Intermediate Actuations  
+- Mature Multiplication Workspaces - Camporany Tonsor Results  
+these allocations Support the execution of the model, they are not permanent model  
+Parrommeters. Some actuation memory is proportional to the number of tokens bery  
+processed smultaneously and not monely the total content capacity.  
+This is why batch size 3 Miew batch size com n affect peak momory substantially  
+312  
+mony hamidual  
+* CUDA GRAPH BUFFERS: A CUDA graph captures a sequence of upu operations  
+So that they can be replayed ut reduced cpu, side launch overhead.  
+apu commands from the Cpu.  
+the runtime com replay, a captured execution graph. However Graph Caputone to replay  
+ако  
+additional memory for graph-related allocations 3 associated buffum.  
+corn require is  
+Instead of repeatedy issuma mamy  
+Do not confuse a CUDA Graph with the neural network's Computational groph•  
+The former is a Gipu Execution mechanisms, the later is a Repe mathematical Rope  
+of operations and depondencres.  
+•Processes Repz time its Computatural Blocks.  
+TOKENIZER → Neural Network Inference - Output Probabilities  
+•Calc possible next token.  
+Memo No.  
+Mo Tu We Th Fr Sa Su the MATHEMATICS of INFERENCE Date  
+A model doesn't genovate an entire paragraph in one Smale Operation. It  
+generates tokens sequentially during autoregressive decoding.  
+• PREFULL: During prefill, the model recemos your prompts, and processes the Inpat takems  
+through the neural network. The Includes Calculating Repz, Performing Altanturn and  
+WSSM operations and preparing Information needed for subsequent generation.  
+For attention layer, the model alvo computes and stores the relevent Key: Values for  
+the Input token positions. For a Conventional Transformer, Atterturn operates over  
+the pormitted preceding positions, usmy casual marking to generate Content.  
+Prefill as the Instial preparation Operation  
+·Saquenhally.  
+• DECODE: Cronerating the Response the first generated tokom IT produced from the  
+Processed input, then the model processes that new token 3 generates another one.  
+The continues until the response is complete or a Shopping Condition is reached.  
+The model calculates the probability distro of the next tokion, given all the  
+preceding tokons. The model assigns dift probabilities to several possible nenot tokens.  
+Prefall u porrallelizable across Input posetions, it's not simply Completely Independent  
+Calculations. Causal dependencies and attentorn operations still matter.  
+Decade on the other hand, hes om Unavoidable seguential dependency between  
+Agenerated lokers, the dyff eryploms a lot about Inference performance.  
+FLOP : Floating point Operations measure of the amount of mathematical  
+bo computation being performed. We effon measume Computatumal demand in.-  
+MFLOPs; millions of FLOPS: GFLOPs: Billions of FLOP TFLOP: trillion of FLOPs.  
+A neural network repeatedly performs matne multiplication, Considor Excomple  
+Y = XW: X-Input Reps, W-leamed weight matnine, Y- Resulting Representation  
+Factory Analogy: X-Incoming materials, w-factory machme & Instructions, Y-finished prodes  
+The factory must perform many Indundial Operations to transform the materials.  
+WHY DOES SIZE MATTER? a useful approse for dense Auto-Regressive model: Floken 2P  
+where p = number of model parameters  
+Floken = approse forward pass Flops por generated lokon  
+For a 21B pamum model. Floken - 2x278→ 54 billum Flops per luken  
+thes us a simplified dense-model approximation, on estimate weful for Intution.  
+Imagme 2 factioner. A has & mellom components, & has 27 bellum Component.  
+Factory B generally has more computational work to perform for each production cycle.  
+But a larger facting isn't necessanly slower if it has more powerful muchmory.  
+better parallelization and greater bunndwidth-  
+  
+skem.  
+kns  
+and  
+the  
+De.  
+on).  
+3.  
+Sa Su  
+Mo Tu We Th Fr Sa  
+Memory Memo No.  
+Gpu Compute Capacity Vs Bond date  
+/  
++ Compute Capacity describes how quickly a Cpu com exacute mathematical Operations  
+→→ Memory Bandwidth measures how quickly datu com be transfered between  
+Gpu memory (VRAM) and the apus processing horrdwome, measured in Goyabit par Sac  
+Compute-bound vs Memory-bound workloads  
+Gpu capacity is the Bottleneck Vs Data movement is the Bottleneck  
+arrive  
+Gou might have data available but needs more time to perform the mathematical Operations  
+the processing Und may spend more time waiting for data to amure  
+During tokon generation, the model repeatedly uses its learned weights-parameters  
+for a batch size of one, a simplified ashmate u that a substantial portion of the model,,  
+weights must be read for each generated token, suppose a quantized model repures  
+approx 1768 of weight data to be read for a "DECODE" step. T=S  
+Using Theontical Bordurdth of AWS ALOG Inference metemere.  
+1= minimum theontical tamilor time  
+S = Data Size : BW = Theontical memory bandwidth  
+Using 1748 and 600 gals!. 1= 17/600 771±0.0283 seconds  
+BW  
+QY  
+28.3 millisee  
+This gives an idealized upper bound of approve 1/0.0293 ± 35.3 tokens per second  
+A Gpu can have powerful computational cores that are not fully utilized because the  
+model, weight are taking time to coure, this is why Simply upgrading to a Gpu with  
+more Shop, does not guarantee a proportional Improvement in lokon generatan  
+The Roofline model helps as estimate whether a workload is Imited by computation  
+memory bandwidth, it's central concept is "Anthmetic Intensity" - which basically  
+measumes how much computation is performed relative to the amount of data moved.  
+AZ = FLOPs Rop₂ Computation  
+• High onthetic latensity favors  
+Bytes Crampfamed Rapz Memory Bandwidth compute utulization  
+Low Anthmatic Intensty makes memory bandwidth more likely to become the Bottleneel  
+The Rooflime Equation →→ Pattumable = min (Ppeak, BW x A1)  
+Ppeak-theontical maximum compute performance  
+>  
+BW = memory Bandwidth, AL - Anthmetic Intensity  
+For Illustration Ppeak loo Flops, BW = 600GB/s, AI = 50Flops / bytes  
+Bw x A1 = 30 TF Lop. :. Pattamable = min (100, 30) → fattumable = 307 Flops  
+The Gpy has a theoritical cupauty of 1007Flop, but the memory system limits the workload  
+to an estimated 301 Flop. This is the control idea to the Roofline model.  
+It's not a prediction of exact application speed, it is a way of Understundry the  
+handwarme Calling Imposed by compute and data movement.  
+Pallanable → min (w), BWX AI)  
+  
+TPS /Decode Speed measures Generation Speed Performance  
+1TL measures Strauming Responsueness  
+11F1 measures Initial Responsiveness  
+[NO] TO WE TH FR SA SV time to Firal Loken (TFT)  
+Mo Tu We Th Fr Sa Su  
+H  
+Memo No.  
+Date  
+77F1 menurmes how long the systern takes to produce its first generated token effor  
+recouring a request, A Simplied Rep, TTFT = Taneus + Tprehu + Toverthel  
+The actual definition depends on where measurement slant and end. • Prefill Thrand  
+Some Systems Include network scheduling delays; others measure Inference-engine  
+latency box  
+Inter- loken Latency measures the time between Successive generated tokens.  
+the time between each generated token is the later-token latency.  
+A Simplified decode speed Relationship is: TPS akcomparsee = "/1TL Intere  
+Token, por Second meatures how quickly the model generates tokens.  
+taken latin,  
+atry  
+7PS = Ngenerated Tokens / Igeneration time → Decode throughput.  
+Request Throughput measures how many requests the Inference Server Completes  
+per unit of time. RPS Req porr See = al Requests Completed / Time Elasped.  
+A system that start's quickly but generates lonely may feel sluggish.  
+A sqeturn that generates quickly but takes a long time to prefell content may also feel sluggish.  
+Batching means processing multiple Inputs or Sequences together on one execution operation.  
+Inference engmei com batch requests together to improve horrdware utilization.  
+Instead of processing one Input Y=XW: Y = Xbatch W The weight matrix combe  
+reused across several Input during the same operation. This com males better use  
+of apy computation and memory transfers. Featch 2 284 of Saq, in butch Penadel pamin  
+the Copy may read much of the model's weights to generate one token, of the upc process  
+multiple sageunces together, the same weight can be used acroses multiple taken computation.  
+This com Improve overall apu utilization, but batching us not free, it increases  
+→ Concurrent Achiration Memory →→ Key-Cache Rynets → Scheduling Complexity  
+t  
+•  
+Memory pressure → Potential waiting time for requests. Wart for the longest lack to complete  
+Iradeturnal State Batching wachs Until a group of Requels as ready before process my them bygeln  
+* Continous Batching allows Request to enter is leave the cetne batch demamically es generatione accon  
+The Fenner doem'tased to want for every request in the Ong med batch to frisch before accomodationg  
+another request. Thes com Improve utilization and Reduce unnecessary weating  
+An A1 model's Inference performance is determed not just by hore much mathematis  
+If need to perform, but also by how efficiently the hardware com supply the data and  
+execute those operations.  
+• FLOP, maxsume computation, not speed, Bandwidth meaumes data movement speeds.  
+Celi VRAM Capacity measures how much cpu memory is awaulatile  
+• Contact length meanimes how much token hubory the model can accomodate,  
+not how quickly it processes that hubory.s  
+• 1ps measures generation speed, not necessornly the quality or Correctness of the  
+-generated 'response.  
+Mc  
+H  
+H  
+Ar  
+be  
+Zu  
+gen  
+u  
+E  
+el  
+to  
+N  
+A  
+E  
+0  
+G  
+Ο  
+J  
+  
+alone.  
+ху  
+to  
+'Memo No.  
+Mo Tu We Th Fr Sa Su K Cache, SSM stute, Contaret EngineerPate  
+am  
+/  
+How much memory door the model need to remember what it has processed, and A  
+How com we use that memory more Intaligently to understand how an Inference server  
+manages memory, weneed to fost dufinguish 3 kinds of memory.  
+• MODEL WEIGHTS & Learned parameters  
+• Runtime State: Info needed while processing a Request - Attention KV Cache, 53m-  
+Recment Hate, Convolution state and related baften  
+• Working Memory: Temporary memory for Actuations, matre Ops. A tentun Kemels.  
+Batch procesing, graph captame, and other centrone operations.  
+* Analogy - Weights one the Libranium's learned knowledge, Runtime stute is the Info  
+being kept avadable about the current conversation and Working Merming is Desk Space  
+During Ameration, the model needs access to the keys and valves of earlier token, when  
+generating response, the model refow back to the preceding contaxit; Recalculating  
+previous token Key & Yalue for every newly generated token would waste computation  
+Instadd the Rumtying some them - the stored collection is the ky Cache.  
+Using One Convention Alteration kuyor: Pinch Nkx, 1 loken → Hav´da + Hkyodh  
+Each KV head has a key vector conterning dus elements and a value Vector Conterning th  
+elements. The factor 2 excuts because we store both Kand W. Nkx 110 km = 2 Horch  
+to ammort the elements count into bytes, multiply by the bytes per element  
+Moe loken = 2 Hividh B where dy represents Head Dimension; (B) bytes  
+A Context of Ⓒlokon Regure storage for Cisats of Key / Yalue Vectors. [2C-Hurdi B]  
+Externalling this to all Attentum layers (LA) becomes MKV = 2 [LA • C₁• HKv d•B]  
+This is the standard Simplified ky-cache equation.  
+It assermes, Every counted attention layer hou the same ky head count & Head dimension  
+Every layer caches the some number of tokens, kand V we the some precesure format  
+and No extra paddrag, alignment, metadata, or allocated overhead is included.  
+If layers deffer, Calc each layer Seporrately add the Results  
+5  
+Mkv = Σ 2 Ci Huv, i dh, i Bi Such that Mkv α C  
+*  
+Linear Riship  
+ache  
++ Mkv  
+Ky  
+Cache Precision: Ky Cache precision is saporrata from model-weight Quantization  
+The Value / Vorrable B Repz bytes por stored element, Reducing it reduces the cack  
+footprint such that for FP16 cache formal, uses 2 bytes storage per element.  
+Q8.0 cache formal user 1.0625 bytes and Q4_0 cache formal uses 0.5535 Ingles  
+Why Q8 and Q4 are not exceetly one byte & half a byte er because block  
+quentization stores extra scale riformation. However do not assume Quantizaton  
+label tells you exact memory footprint. Read the Implementation Actual cache format  
+and allocation Report, A Q8_0 model com usa om FP16 Ky Cache and om FP/6  
+model com use a Quantered Key Value cache, fronde the Rumtrane & model supports it  
+  
+CONT'D  
+Mo Tu We Th Fr Sa Su SSM-State Space Model  
+Memo No.  
+Date  
+->  
+Param  
+A Conventional Attentum Layer stores Key and Value Vectors for previous tokone.  
+A State Space Model SSM mamtams a recurrent state that us updated as each  
+token u processed, A Simplified state Space Recurrence is. C=Output Transform  
+he = Antal + BILE ; Yt = Cht where ->  
+; Yt = Cht where Yt = Resulting Outpak  
+24+ = Gurrent token's Input Representation; he = Internal stato at a time t  
+A = state-transitom parameters; B = Inpat tranformation pomamaters  
+An SSM is more like mamtaining a continously updated working summary,  
+If Attention is like keeping reference Cards for corrler pages read in a book,  
+with SSM, you don 4 neceltonly retum a seponata full record for every proneous baye  
+you update the current state as new Information arrives.  
+=  
+the Actual selective ssm used by modem architectimes is more Sophalicated thin  
+this Simplified recurrence. It can have multiple state dimensions, channel,  
+Convolutum history and Implementatum-spaufu state layouts.  
+Suppose om ssm layer mamtami  
+7= Independent channel N = State elemente por channel B = Bytes per state demont  
+17 analogous to Lada Nemalogous to 2:HKY, B emalogous to B  
+Thorefime Mstate = DNG for multiple ssm layons Mssm = 7i Ni bi  
+Real ssm Implementations may require additional  
+tat  
+Recurrent Buffers, Temporary State, Other Architecturne - Specific Allocation  
+18: com  
+The qualificatum matters; so'm state can be approx Constant por Saquence while the  
+Sequence grows but other nuntime memory and Convolution bouffers still counts  
+AJ  
+HOW CONZEDER ALLOCATION Becomes Actual Cipu MEMORY?  
+A context window is measured in tokens, Cpu momory is measured in Bytes.  
+The Inference Runtime connects these by allocatimy storage for the state associated wit  
+those tokens. But there is a subfle dufmation between  
+• Content Capacity  
+Mapu = Mmacht, + Mky + Missm + M compute + Map that Mothom  
+• Memory Allocation •Memory Occupied by Useful data  
+Mmodel  
+Wel  
+Altantum cache Recurrent  
+Mkv ∞ & Tokens by  
+Convoluted Temporary  
+State Store Buffers  
+Mothers  
+Capture Runtime-  
+Overhead  
+Allocator  
+Overhead  
+WHY DOES AN 8K CONTERT Consume memory Before You SEND 8K TOKENS PROMPT?  
+Some inference runtimes revere cache capacity at startup or allocate large cache rejont  
+based on configured context and parallelism, Others allocate / grow portion dynamica m  
+This means an Serror contry for om 81 context may resemne memory for om she workly ad"  
+before any user has submitted she lokone. An engrgeoning report should  
+Confagured content - Cache Capacity allocated at startup  
+report should dustaquish.  
+•Cache currently occupied  
+peak memory dummy actual Inference  
+  
+Mo Tu We Th Fr Sa Su CONTERT SIZE and Parallel Slots  
+Memo No.  
+Date  
+A SLOT is a logical sequence-processing position used by the Inference sonor.  
+x Sloy Tracks the contant and generation state for om Individual Requed or Sequence  
+Imagine 4 users send request to your Agent at the same time?  
+If 4 slots each support 8.192 tokens, the theonticul sum of per-sequence capabilities in 32,168  
+For a conventurnal Attention Cache, a simplified upper-bound exformata is  
+Mkv, aggregate == N slots MKV, parr slot  
+The meaning of Context size, per-sagnonce context, shot count and cache shamng  
+depends on the server configuration. Some Configs dude a total contoret budget  
+across sequences; others expose per-soquence capacity or use unifred Cache arrangem  
+Do not assume setting 4 slots automatically means 4 Independent 8K cachers'  
+What Does kv. Unified maom: A Unified KV cache allows sequences to wre a  
+Shared cache allocation rather than naquiring completely ismes to we a  
+seponating  
+Resored cache regions in every arrangement. It's adverfuge cam be batters  
+Utilization when sequences have different context length.  
+A Rigid allocation that resores the some max space for every slot may leave  
+Significant Unused capacity in shorter sequences. A shamed Allocation com make  
+more efficient use of available cache Blocks, depending on the Implementation.  
+* FRAGMENTATION: Imagme free memory exul but it's split into Saporrute non-contigous  
+Regions, A now allocation may need a sufficiently large contiguos Region, and the  
+Allocator may be unable to satisfy it despite having enough total free memory.  
+A Runtime allocates memory in fixed-size blocks / Chunks, the request may we  
+only pant of the final block, leaving some unallocated  
+space unused.  
+Suppose a runtime momagos ky cache in blocks of 256 lokons  
+A sequence that needs 300 token requires more thom I allocation  
+X  
+2  
+It then necemes capacity for 2x256512 tokens < Intomal Block warts &  
+the Unused Capauty for the sequence bowmes 512-300 = 212 Tokens  
+[Instructions]  
+Rules  
+Prompt Caching: The Runtime com Reuse previously computed prefix state prompts  
+Including the Relevent ky cache, whenever a new prompt has a matching profne and  
+the Implementation suppets Rouse- Without prompt caching, the model repeatedly  
+processes that shorred prefox during [PREFILL]. During Prefill, the model procuses  
+the prompt and computes K and V vector Repzesentatum for Attentura Layers  
+If a later Request comes begins with the same token sequence, the Runtime may  
+Resere the coresponding Cache state rather thom Recomputing it.  
+SHARED PREFIZ Included System Instructions, Repository Agent Rules, workspace  
+Project Architecture Summary, Directory structures and selected source code files.  
+A Second Regnest may reuse the common prefixe Cache and process only the new suffere  
+Subject to cache compatibity and Availability.  
+A student laking um excim doorn't need to reread the entre textbook before every  
+If the relevent notes are already prepared.  
+Quak  
+  
+CONTID  
+Mo Tu We Th Fr Sa Su  
+Memo No.  
+Date  
+Prompt Cachma generally depends on the exact token prefix, not merely smilin  
+wordinge; Token Identity matters, anything that may after the token segumu.  
+Com prevent Reuse from the point of divingence, changes such as  
+séqumus.  
+-Changing system Instructions - ReOrdering Reportons foles in the Contaselt of  
+Prefill Speed Improvement becomes Speedup = Tuncached cached.  
+This Speedup claims that prefix reuse reduces prompt Evaluation time  
+The trade-off between Speed is Memory because Cached prefixe is not free  
+Reusable Ky state occupied cache capacity while it is being returned.  
+•. More Retamad cache potentially less Repeated PREFICLOP  
+Also More Returned Cache → Potentially less Capacity for Other Sequences  
+Analogy: keeping frequently used books on your dock somes trops to the library.  
+But the Desk has Imited space. If you keep too many books theme, less rourn for now.  
+CONTERT COMPACTION: Reduces the amount of Info that must remain in the acture Contest.  
+• Layer 1- persectant project knowledge Store Outside active prompt & retrem whe rebout  
+Architectura Sumanas, Repository Instructions, Build/fest procedures  
+-  
+• Layor 2. Task-Specific Evidence - Retrieve Smallest sufficient evidence set for current full  
+Relevornt Source files, Tests, Call paths, Configuration, Recent Git charges, Pool Outputs  
+• Layer 3 - Active Working Context - keep this focused on what the model needs to do now.  
+Current User Request, Reawning, Immediate findings, pending Actions, Deset steps  
+Instruct  
+Tool  
+Crotal = Chathurt + Copenhout C convo + CRehmered + Cuser's + Construction  
+History  
++ Output  
+System  
+Definitions  
+files  
+Request  
+Ky-Cache Allocation - Memory Reserved for allocated for Attention Keys and Values  
+Kv-cache precision- Numeric format ared to shore cached KIV byte values  
+SSM state- Recurrent state and Related Buffers.  
+Content Allocation - Capacity Resoned for loken procesong  
+Porrallel slots - Concurent Sequence-processing capacity  
+Cache Hit for previously computed prefire state was Revised  
+Content Compaction - Older Working Contaret was summanzed  
+Fragmentation - Allocated capercity may not be Efferently usable  
+Prompt Evaluation - Processing Input tokens dummy PRefill  
+DECODE Generating New Lokons  
+  
+dout  
+Tash  
+now.  
+Mo Tu We Th Fr Sa Su  
+RUN QUIM Model Waughte  
+with FP16 kV Cache preus  
+OR Fpic with Q4.0 ky  
+vs, kv-Cache  
+QUANTIZATION  
+Memo No.  
+ANTIZATION & PRECISION Date  
+/  
+Neural Networks perform Calculations usmy numonial floating pornt values, Quantization  
+reduces the memory and data-movement cost of numerical values, but Introduces Approx  
+the Objective is not simply to use the fewrast bits, but find best balance of memory, Speed's Output  
+A weight might Originally be stored as ar 16 but floating port number, Quernhaution  
+maps a higher-precision into a smaller Representation.  
+Reconstructed  
+"A Smarlifred Uniform Quantization Equation: q = Round (2/5);.*=945  
+26 = Ongmal Value: S = Quanturaturn scale; q = stored quantized lodgor: 2 = Approve value  
+A quantization label doen't tell you the Complete Model Size, Pensor types, miscad-precisio  
+grups, Alynment and metadata all matter. Weight Quantization 3 Ky Cache Quand  
+are 2 Independent optimizations where, Kv-cache Qumt, works on Runtorna k/v Vale  
+not model params, and it's used during processing sequences not throughout inferenc  
+the Mam Benefet and euk of kv-cache Quantization as to Reduce Contesch Cache Memory  
+but this also Reduces pression of retamed aftention Info, recall A (Q,K,N) Soffmane  
+Meanwhile the Benefit of Weight Quanty is to Reduce model storage & Weight-memory traffic  
+at numerical behaviour  
+luck  
+of  
+the modd format doesn't automatically defemme the KV cache of model Calculations.  
+possible.  
+Supported Configuration determe which combinations ame  
+E=x-21  
+* Quantization Introduces numencal error; the smaller the Repz, the love precisely  
+com preserve the Onginal measurement, the Important issue is not whether  
+Individual values change, it's whether those changes affect the model's output  
+Potential Consequences Include; Reduced numenical fidelity, Changes in lokon's prob  
+Degraded Reasoning / Instruction following; (nomeased Emms on difficult lasker.  
+Defferent behaviors on long-contract workloads, how precision,  
+s houd precision does not however  
+Cinerentur Visebly worse outpul on every lack. TRead = " paranos X bytes por Weight  
+A  
+hace ve  
+Memny Bandwidth  
+DOES LOWER PRECISION ALWAYS MEAN FASTER INFERENCE ? NO.  
+Lower precision com reduce memory traffic, which may Improve decodle speed when  
+Inference is morning bandwidth - beyond. However Performance depends on (of mon  
+the apu supports effreight Operations for that, formal; whether Optimized  
+quantization kernely one available, Dequentized Overhead, Batch size, prompt langth  
+Context length and also whether Inference is compute memory  
+such as of the apu supports  
+bound.  
+When comparring Configurations, keep these dimensions Soporate. Ordel.  
+* Weight Formal ++ Model Mummory Footprint  
+* KV-Cache format & Cache Allocation speak VRAM  
+17F117  
+* Prompt process my ++ prompt tokions (per second and 17F1  
+* Generation & Decode tokens / per second and ITL  
+QUALITY - Task Success, Comectness. Consistency  
+Dom failures, errors, Rapeutedly  
+*  
+* STABILITY  
+M  
+  
+Memo No.  
+Date  
+how  
+/  
+Mo Tu We Th Fr Sa Su ATTENTION Optimizatiory  
+The most important dutmetion: Weight Quentization changes has the model's  
+learned parameters are represented (shred); Ky-cache Quentreation chamyu  
+how of temporary attention memory is represented In other words  
+its  
+They halve deff memory problems and should be benchmarked Independently.  
+How closely related a token position is to previous (other token poschis  
+Query Heads (Q) = provays the current token's attention Querias  
+Key Head, (K) = Represents Information used to determine how nele cant a porculan  
+token porchions us to a Query → Inderred Desenption of Available th  
+Value Head (v) = store prude the attention Information used by thire Quenes.  
+Alteation calculation compones quenas with keys.  
+Value carries the Information from the Qik Compumnun calcultatum  
+for every token position; after attention weights have been calculated  
+the Similan tres btw Quoner's keys will allow the network to learn what port are relevent  
+to other parts and the value will help the network to learn in what way they are relevant.  
+Posetinal Encodinge allow the attention to consider the position of each token when  
+determming the the Q, K, V. When Creating the loken embeddings, we can add a  
+few dimensions to each to ken that has some relation (carres some Information about  
+Token positions.  
+In Multo Head Attention MHA, every query head has its own K/V Head, In Grouped Query  
+Alteration GQA, Reduces the number of Kely heads by allowing multiple query heads to shore  
+In Multi Query Attention, All Query heads shone one key/value head.  
+Suppose a model has 32 Query heads and 128 Dimension Houd :: M = 2HIGAN dr. B.  
+Assume FP16, So b=2 bytes; and GQA allow 1 Query to shone sky houds.  
+MHA → 2 (32) (128) (2) = 16,384 bytes  
+MQ4→ 2(1) (128) (2) = 512 bytes  
+4  
+GQA 2(9) (128) (2)  
+4096 byto  
+GQA uses one-quarter of MAA KV strage  
+MQA usas one-thirty-second  
+fangon Ky storage can allow longer contends  
+Traditional Attention or based on Aq...v→ Softmare (21) V  
+is  
+the challenge Is that Calculating Attention com Create, a longe Intermashate Vales grative Qkt  
+For a sequence of length of, that motive has NXN elements per attention head.  
+the morme grow exponentially. What Flash Attention Does is to dunde attention  
+calculations Into smaller tiles, Instead of matonalizing the entire attention matres  
+In Cipu memory, it processes smaller blocks by combines the results Us my an on me  
+Softmaxe calculation. The key benefit is reducing data movement btw exper  
+high-bandwidth memory and farter on-chip memory. It does got  
+the fundamental Quadrate computation of full Attention, nor does it elimmate  
+her elurmetare  
+the Ky cache. Flash attenturn com replice attention-related memory traffes  
+and temporary memory requirements, potentially improving prompt, procesions  
+and long-fontext performance. But whether it habs depends on model Archebarbos,  
+Conkesed length, apu and spported kernal Confywatn  
+M  
+C  
+S  
+F  
+*  
+*  
+N  
+  
+Mo Tu We Th  
+Fr Sa Su  
+Cpu LAYER OFFLOADING  
+Memo No.  
+Date  
+Your Model does not necessanly need to reside entirely on the Gpu.  
+A Runtime can place some model layers on the apu and other on Cpu morory  
+Cpu exacation is generally, fauch faster for supported modal operations.  
+But of some layers remain on cpu, excecution may butre transfers and  
+Synchronization ports which may reduce performance.  
+In llama. cpp, -ngl rembuls number of model layers to appload to the apu.  
+Compuze BuffERS: Determmes where Pemporary execution memory is allocated.  
+Gpu memory is not consumed only be model weights + Ky cache, during Inference  
+The Runtime needs temporing working memory for Computation Buffers Ine  
+Matrize Multiplication Buffor Intermediate Actuations  
+• •  
+Attention computature Buffer Batch and Muro Batch Buffers.  
+CUDA GRAPHS: This allow a Runtime to capture a sequence of apu Ops 3 Replay them.  
+without graph replay, the Cpu repeatedly submits Cipu operations.  
+with Graph replay, the nentime can reduce some of the repeated cpu launch overhead  
+For repeated Inference Operations, reducing launch Overhead com Improve efficiency  
+However, Graph can consume additional memory.  
+•  
+MUD EL METADATA  
+A model consist of more than its leamed weights, it also contains confequration  
+Information Describing how those weights should be Interpreted and used.  
+Thanks of metadata as the model's Technical specification. It com Describe  
+• Nambor of Layers Number of Attention Heads. Number of Ky Heads  
+• Hidden Dimension Head Dimension Vocabulary Size (parametan B)  
+• Contest longth • Quantization Formal <Model Weights & kv cache precision  
+Ropε Configurations.  
+* block Count Rope Number of Model Blocks / Layers  
+• Architecture Type  
+•  
+the number of model blocks is not necessanly the number of conventurnal layers  
+Hylond models com contain Attention Blocks, ssm Blocks, Sliding-Window Attention  
+the dustmetun matters whon Calculating Kil cache memory requirements.  
+* head count Repz number of query Attention heads  
+*head_count_kv Repz number of each key/value head.  
+* Context length Regz Context length specified by the modal configuration.  
+* Embeddmy-length Repz number of hidden Vector Representation dimension  
+For a token Reps as om embedded Vector, it Embedding_length or (Hadden Size) 8  
+Represents the number of dimensions used to Represent each token's hidden state.  
+* Head Dimension Repz, number of dimensions in each individual  
+Attention Head's Query, key, value vectors.  
+Repz Dimension  
+Note: Hidden Size = Total token Repz Size: Head Dimension = per Attentam Head  
+  
+**بيل**  
+tem A1 Memo No. 10-11-2026  
+Mo Tu We Th Fr Sa Su SELF-ATTENTION MATH ML Date  
+STEP 1: PROMPT  
+Byte-par  
+Encoding Embedding  
+PROMPT CONTEXT → WORDS → TOKENS VECTOR - MATRIX  
++ The Vector acts as the words /tokens personality fingerprint  
+# for a context of n tokens, each token becomes a yector of a numbers  
+& when I represents the Dimension head of the model  
+**ત**  
+x  
+* for Excample, "The cat sat" → using a 4 Dimenicon head-> [3x4] matriz  
+whore 3 is the no of tokens and 4 is the dimension of each token.  
+is where Self-attention begins.  
+am I looking for?  
+context do I offer?  
+The Actual Information  
+The matrix 2 & Rxd model  
+STEP 2: To compute attention, we project the mature & into 3 Seporrate matrix called  
+Query, Koy, Value, Each denied by multiplying xe by a dufmet learned  
+weight matrix during training. Wq, WK, Wy  
+X [3x4] • [W₁₂ = Query matne []; what.  
+X [34] • [WK]= Key matriz []; what  
+X [34] [Wx]= Value Matrix [ ]; who  
+Q=X•Wq; K=x•Wμ ; V = X • Wy where X Repz Token's hidden Repz  
+Matnees are the core representation that make self attention possible  
+STEP 3: Now we have our Query and key, we com see how they all interact  
+Recall that each query repz what a word is LOOKING FOR Raw Alignment scores  
+While each key reps what that word 'has to OFFER'  
+To fmd the best matches btw them, we cale then Similarity; RAW ATTENTION  
+Q.KT  
+By multiplying the query matrize by the Transposed key matnx generates  
+a and of attention scores, Each row repz a word asking a question Q,  
+mother and each column repz a word being Evaluated 'K' - what do you have to offer  
+High values Indicate strong elship, while low / negative values mean the word  
+once Unrelated. The model computes those scores for every possible word pari  
+Each result fills a specific cell in our attenten grid. Those numbers fell  
+the model exactly how much focus to place on each word. A High score is  
+observed along the diagonal shows self attention where each word attends to itself  
+STEP 4:  
+Next, we Normalize 'Raw Attention (Qok") to create proper attention weights  
+po We Divide the Raw scores by the Square Root of Au-go of key head dimensions  
+* Couldn't use dq.because sometimes we have Cornup Query or Multi Query Attention  
+* Also the Square root is applied to prevent the resulting scones from becoming  
+too large, allowing softmax to ductribute attention with extremely sharp  
+Probabilities Cone token gets almost all the attention, this causes very small  
+gradient, making Learning Inference defecult. Dividing by √dx scalas  
+the scores down Keeping softmare stable, and enabling stable learning  
+Hence the ferm & calen DOT. PRODUCT ATTENTION  
+Q=K / √ Stabilizes the Varamie; Seftimane (@ok") Valid attention  
+Vak  
+A Weights and  
+Prob. Distro  
+  
+Memo No.  
+Mo Tu We Th Fr Sa Su Complete ATTENTION FORMULA Date  
+Saftmaxe Does 2 Vital Operations."; "first it Exponiates the values, amplifying ther  
+differences, Secondly it normalizes them so they sum excuctly to I.  
+STEP 5: We take our Attention weights and compute a weighted sum of the value-  
+Vectors, each value gets multiplied by how much attention it recorred  
+Recall the Value Vector Repz what a word can contribute / Information it provides  
+The actual Info or content that a token contributes to the attention output  
+It comes from Leemed model params Wy multiplying the content token matrix  
+After Softmax, the attention weights determme how much of each toleon's  
+Value vector contributes to the final attention output. Output z = prob x Y ₁₂  
+The model wasn't programmed with these grammar rules, it discovered there  
+structional relationships pimely from the math we just built. Soffmane (Qok!) V  
+By letting every word Interact with every other world in a contoret  
+Transformers explore the full structume and meaning of language!  
+-  
+Vdk  
+Self-Attention has its metactions, .. al. a single self attention head producer  
+Sult one attention map, which means if caphones just one this one perspectius, and  
+completely makes the other ports of views.  
+MULTI-HERD ATTENTION: multi head attention is essentially self-attention running in parallel  
+Hoof WQKV Subject focus - figuring out who is doing the action  
+Waky  
+•Long-Range R/ship blur winds aport  
+urlaj  
+INDULT SENTENCE  
+WAKY Porahonal pattems  
+LINEAR LAYER  
+where word sit relate to each other  
+Grammar-come structure of a sentence  
+WQKV  
+It solves the ambiguity of natural language not by looking harder, but by looking.  
+from multiple angle ewport or perspectives. Since MHA is Self-attenting  
+runny imperalled, therefore it rung several at once, each looking at the Input from a  
+def angle, and solving the hidden ambiguity in language. Consider this statement  
+"THE DETECTIVE FOLLOWED THE SPY WITH BINOCULARS - who has the binoculars?  
+Self-attention strongly conclude that binoculars belong to the defective, and it barely  
+notices the "Spy', the second Interpretation is affectively ignored. This is the fundamente  
+Imitation of selfaltant won. It produces just one attention map, which means it captures  
+Just one relationship, me perspective / scamport, and complataly muses the other.  
+Consider tokens it a 512 dimension Rope [3x512], a self-ultent-in block uses only  
+Some set of weight matrices to look at thy data [W₁. Wk. Wy I one set X  
+For Multi head Attention, we use multiple Self-attention moduler in parallel, we call  
+Each of the perretted attention modules a head.  
+G  
+4  
+  
+www  
+ая  
+Mo Tu We Th Fr Sa Su  
+me  
+Memo No.  
+Date  
+1  
+Instead & domy one masswo, heavy call on all 512 dimensions of once, we actually  
+Split the workload up. For hastance, we dinede 513 Into a smaller heards of  
+128 dimonsun to work with, efficiently Improving Computation.  
+Output probebdition  
+↑  
+By Shrinking down to 128 dimensions, we com run fours completely Independent heade  
+for the same Computational cost as running one large one. Each head has its own  
+vore Independent weight [WWK, W. ], they naturally pick up on dyf patterns on them own  
+This means Instead of looking at our anot  
+Sentence in Justone Invited way.  
+way.  
+Our model com captine multiple richt  
+pompertnes all at the exact same time  
+Here's the full view, (mput to Q, K, Y, sliced  
+Into Separate Head, each runs Independent  
+attention, concatenated and blended  
+through the final linear layer  
+Softmase  
+↑  
+LINEAR  
+T  
+Add & Normalizo  
+  
+andt.  
+M  
+By  
+6  
+Lokes  
+7  
+NG  
+Q-what english word, do need to focus on to generate it's franch  
+1  
+K- Here is a desemption of each english word for matching  
+V-Here's the actual meaning of each word to we in the trandation  
+Mo Tu We Th Fr Sa Su CROSS-ATTENTION  
+Memo No.  
+Date  
+/  
+front  
+/  
+In standard Self-attention, avery word gets to compore itself at every other word in  
+the Sentence, this works fine when we have the entire sentence up  
+But what happens when we're generating words me at a time for france framelation  
+In a normal Decoder Architecture, theresa Restriction, Each lokon can only look backward  
+and blocked from Seeing any future words. How Conseller fromslation, we have no longer  
+Whom have one sentence, but ture; an englisch sentence on one side is a french sentence on fen  
+Self-alton turn connects words within a sentence, but translation requires connecting words  
+between two entirely different sentences.")  
+HOW CAN A WORD IN ONE SEQUENCE KNOW WE WORDS IN OTHER SEQUENCE and extevant?  
+Take a look at the ENCODER-DECODER ARCHITECTURE. After Content is extracted from the  
+entre Input sentence by the oncoder, ofte Contextualised Output is fed into the decoder we  
+generates french words, So how does the Information actually travel frommmeside to another  
+The Repz of the English Sentence never charges. One possibility would be to smreply hand the  
+decodor the encoders output and let it use that info at every generation step  
+thes creates a problem as every decod my step would are exactly the same information  
+as such, every branch word would be looking at the same fixed contoret, yet deff words  
+need diff preces of Information. Each fokon is searching for its own Relevance port of  
+the Inpat sentence. And that is exactly what cROSS-ATTENTION SOLMES  
+The Decoder doem 't Just get a copy of the Encoder's output, it actually asks, urring  
+it's own Query generated from Masked-multilteed Attention I for the word  
+I'm generating right now which ports of the english sentence should I pay attention to?  
+CRose Aftention Allows the Decoder to Dynamically shif focus, the Encostor pas  
+the fall pretime of the English Sentence "Constantural cond Outpect". Cross-Attention  
+pics, is what lets the decoder reach in and grab excactly the preces & needs.  
+neededor  
+The Encoder's output is projected into keys and Values, Mamarhole the decoder takes  
+what it know so for and turns if into a Query. The Query as buscally the Decoder  
+asking, what Do I need from the English sentence  
+when a Quem lines up wall with a key to the Contextualised on some as a shunted  
+Q  
+Encoder model  
+Pays  
+attention to that word's Yalue - thater how of poolly the Right befomenten.  
+WHY DOES LEE DECODER, PERFORM MASKED SELF-ARVENTION FIRST? Why not jump h  
+Cars-attention and look at the encoder's output immediately.  
+new  
+It helps the Decoder Understand enought context to ask the night Quection,  
+tinc memory letting  
+Hoddon  
+ager.  
+used  
+the decoder handle its own self-altertum (Matt, (readed) Seponately or  
+away from the Ongmal encoder self-affordum. The Decoder then forms the Query  
+in Cross-Attention. That Query then enters the cross-Altention  
+While the Decoder was busy forming its own Query, the encoder was busy processing  
+the full Engful Sentence, After running through its own self-attentur & feed-forward layer  
+If produces the contaretual red encoder output. To summanzo, the Query corner from the  
+decoder, while the key's Value come from the Encoder - The defannry diff of Cars Attarabin  
+

@@ -28,7 +28,7 @@ export default function Mermaid({ code }: MermaidProps) {
 
     // Dynamic import - only load mermaid when component is used
     import('mermaid')
-      .then((mermaidModule) => {
+      .then(async (mermaidModule) => {
         if (!mounted || !container) return
 
         const mermaid = mermaidModule.default
@@ -42,15 +42,7 @@ export default function Mermaid({ code }: MermaidProps) {
         const renderId = `mermaid-${Math.random().toString(36).slice(2)}`
         const normalized = normalize(code)
 
-        // Try a parse check first to provide a cleaner error message when possible
-        try {
-          // mermaid.parse throws on invalid diagrams in many versions
-          // @ts-ignore - some mermaid builds expose `parse`
-          if (typeof mermaid.parse === 'function') mermaid.parse(normalized)
-        } catch (parseErr: any) {
-          throw new Error(parseErr?.message || 'Mermaid parse failed')
-        }
-
+        await mermaid.parse(normalized)
         return mermaid.render(renderId, normalized)
       })
       .then((result) => {

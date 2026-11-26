@@ -1,0 +1,92 @@
+---
+title: "Quantization, Optimization, and Model Metadata"
+description: "Weight and KV-cache precision, runtime memory, attention optimization, offloading, and model configuration."
+---
+
+> Source trace: `AI memoir refine.md`, source lines 661–753 and 1122–1292.
+
+## Quantization and precision
+
+Quantization represents numerical values using a lower-precision format. It can reduce model storage and data movement, while introducing approximation. The notes list FP32, FP16, and BF16 as higher-precision representations and FP8, Q8_0, and Q4_K_M as lower-precision examples.
+
+The source gives a simplified uniform quantization expression:
+
+```text
+q = Round(x / S)
+x̂ = q · S
+```
+
+Here, `x` is an original value, `S` a quantization scale, `q` a stored integer, and `x̂` an approximate value. This is a simplified illustration, not a complete description of every quantization format.
+
+A quantization label does not determine the complete model size. Tensor types, mixed-precision groups, alignment, metadata, and runtime implementation also matter.
+
+### Weight quantization and KV-cache quantization
+
+Weight quantization changes how learned model parameters are represented. KV-cache quantization changes the representation of temporary attention keys and values at runtime. They are separate optimizations and should be benchmarked independently.
+
+The source notes that a quantized model may use an FP16 KV cache, and an FP16 model may use a quantized KV cache, if the runtime and model support that combination. KV-cache quantization can reduce cache memory while also reducing the precision of retained attention information.
+
+Quantization introduces numerical error. Potential consequences listed in the notes include reduced numerical fidelity, changes in token probabilities, degraded reasoning or instruction following, increased errors on difficult tasks, and different behaviour on long-context workloads.
+
+Lower precision can reduce memory traffic and may improve decode speed when inference is memory-bandwidth-bound. Performance still depends on GPU support, optimized kernels, dequantization overhead, batch size, prompt length, context length, and whether the workload is compute- or memory-bound.
+
+When comparing configurations, keep weight format, KV-cache format and allocation, prompt-processing speed and TTFT, decode tokens per second and ITL, quality, stability, errors, and OOM failures separate.
+
+## Runtime memory and model storage
+
+An inference engine needs memory beyond model weights:
+
+- KV cache and SSM state.
+- Compute buffers for attention, MLP operations, intermediate activations, matrix multiplication workspaces, and temporary tensor results.
+- CUDA graph buffers.
+- Runtime metadata and other allocations.
+
+The source's total-memory formula is partly illegible. Its apparent components are model weights, KV cache, SSM state, compute buffers, graph/runtime overhead, and other memory; the left-hand term and some labels are uncertain.
+
+Maximum memory allocation is not the same as maximum system performance or reliability. The notes list execution operations, changing workloads, other GPU processes, CUDA runtime allocations, memory fragmentation, and graph-capture requirements as reasons to leave headroom.
+
+## CUDA graphs
+
+A CUDA graph captures a sequence of GPU operations so the runtime can replay it and reduce some repeated CPU-side launch overhead. Graph-related allocations and buffers can consume additional memory.
+
+Do not confuse a CUDA graph, a GPU execution mechanism, with a neural network's computational graph, the mathematical graph of operations and dependencies.
+
+```mermaid
+flowchart LR
+    C[CPU submits GPU operations] --> E[GPU executes sequence]
+    E --> R[Runtime captures repeated sequence]
+    R --> P[Replay captured graph]
+    P --> H[Reduce some CPU launch overhead]
+    R --> M[Graph allocations use memory]
+```
+
+## Attention optimization
+
+The source describes FlashAttention as processing attention in smaller tiles rather than materializing the full attention matrix in GPU memory. It combines results using an online softmax calculation and reduces data movement between high-bandwidth memory and faster on-chip memory.
+
+Its benefit depends on model architecture, context length, GPU, and supported kernel configuration. The precise source equation is damaged and is not reconstructed here.
+
+<Callout title="Correction" tone="warning">
+FlashAttention can reduce intermediate-memory requirements and data movement. It does not eliminate the KV cache or the quadratic computation of full attention. The source's claim that attention memory grows exponentially is corrected separately in the [technical correction register](/learn/ai-llm-foundations/technical-correction-register).
+</Callout>
+
+## GPU layer offloading
+
+A model does not necessarily need to reside entirely on the GPU. A runtime can place some layers in GPU memory and others in CPU memory. GPU execution is generally faster for supported model operations; CPU-resident layers may involve transfers and synchronization points that reduce performance.
+
+The notes name `-ngl` in llama.cpp as the option for the number of model layers to offload to the GPU.
+
+## Model metadata
+
+Model metadata describes how learned weights should be interpreted and used. The notes list:
+
+- Number of model blocks, attention heads, and KV heads.
+- Hidden dimension, head dimension, and vocabulary size.
+- Context length and RoPE configuration.
+- Weight quantization format and KV-cache precision.
+- Architecture type.
+- `block_count`, `head_count`, `head_count_kv`, and embedding length.
+
+The number of model blocks is not necessarily the number of conventional attention layers. Hybrid models can contain attention blocks, SSM blocks, and sliding-window attention blocks. This distinction matters when calculating KV-cache memory.
+
+Check metadata against the actual model configuration. Names and meanings can vary by format and architecture.

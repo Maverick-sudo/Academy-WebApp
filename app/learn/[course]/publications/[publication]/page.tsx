@@ -1,0 +1,57 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import { mdxComponents } from '@/components/learn/mdx-components'
+import { getCourseMeta, getCourseSlugs, getPublicationContent } from '@/lib/learn'
+
+interface PublicationPageProps {
+  params: Promise<{ course: string; publication: string }>
+}
+
+export async function generateStaticParams() {
+  const params: Array<{ course: string; publication: string }> = []
+  for (const course of getCourseSlugs()) {
+    const meta = await getCourseMeta(course)
+    for (const publication of meta?.publications ?? []) {
+      params.push({ course, publication: publication.slug })
+    }
+  }
+  return params
+}
+
+export async function generateMetadata({ params }: PublicationPageProps): Promise<Metadata> {
+  const { course, publication } = await params
+  const source = await getPublicationContent(course, publication)
+  if (!source) return { title: 'Publication not found | Learn' }
+  return {
+    title: `${source.title} | Learn`,
+    alternates: { canonical: `/learn/${course}/publications/${publication}` },
+  }
+}
+
+export default async function PublicationPage({ params }: PublicationPageProps) {
+  const { course, publication } = await params
+  const source = await getPublicationContent(course, publication)
+  if (!source) notFound()
+
+  return (
+    <article className="space-y-6">
+      <nav className="flex flex-wrap gap-4 text-sm">
+        <Link href={`/learn/${course}/publications`} className="text-blue-600 dark:text-blue-400">
+          ← Source publications
+        </Link>
+        <Link href={`/learn/${course}/${source.relatedChapter}`} className="text-blue-600 dark:text-blue-400">
+          Related curated lesson →
+        </Link>
+      </nav>
+      <p className="text-sm text-slate-600 dark:text-slate-300">
+        Source publication. Illustration placeholders and evidence labels are preserved as supplied.
+      </p>
+      <div className="prose prose-lg max-w-none break-words leading-relaxed dark:prose-invert">
+        <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ pre: mdxComponents.pre }}>{source.content}</ReactMarkdown>
+      </div>
+    </article>
+  )
+}

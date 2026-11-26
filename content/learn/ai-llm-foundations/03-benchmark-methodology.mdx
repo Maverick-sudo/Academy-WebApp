@@ -1,0 +1,45 @@
+---
+title: "Benchmark Methodology"
+description: Agentic benchmark categories, what each tests, and which measurements to report.
+---
+
+## Benchmark METHODOLOGY
+
+| CATEGORY | TEST |
+|---|---|
+| Simple Interaction | Exact Response & Basic Instruction following |
+| File Creation | Create a Requested file correctly |
+| File EDITING | Make precise changes without damaging unrelated content |
+| MULTI-FILE TASK | Coordinate changes across several files |
+| TOOL CALLING | Correct tool selection, arguments, paths, ordering & result interpretation |
+| TOOL CHAINING | Correctly use results from previous tool calls |
+| LONG CONTEXT | Preserve important instructions, repo info, multi-turn continuity |
+| REPEATED TASK | Measure consistency, if same task succeeds across repeated runs |
+| CONCURRENT TASK | Measure completion rate, latency and memory |
+| SUSTAINED EXECUTION | Detect errors, timeouts and memory instability or OOM failure |
+
+<Callout title="Reconstruction note" tone="info">
+Category/test pairing was reconstructed by list order from the OCR (10 categories against 10 tests); confidence: probable.
+</Callout>
+
+## MEASUREMENT REPORTING
+
+- TASK COMPLETION RATE - Whether the requested work is completed
+- TOOL-CALL CORRECTNESS RATE - Whether the agent invokes tools & arguments correctly
+- FIRST-ATTEMPT SUCCESS RATE - How often retries are unnecessary
+- REPEATABILITY RATE - whether the same task succeeds across repeated runs
+- ERROR and TIMEOUT RATES - Exception, Recovery, Request Completion Reliability
+- OOM INCIDENCE & RECOVERY - ⟦Cpu⟧ memory exhaustion incidence and recovery
+- CONCURRENT TASK THROUGHPUT
+- PERFORMANCE DEGRADATION
+
+```mermaid
+flowchart LR
+    A[Benchmark categories] --> B[Run tasks]
+    B --> C[Measurements]
+    C --> D[Completion and first-attempt success]
+    C --> E[Tool-call correctness]
+    C --> F[Repeatability]
+    C --> G[Errors, timeouts, OOM]
+    C --> H[Throughput and degradation]
+```

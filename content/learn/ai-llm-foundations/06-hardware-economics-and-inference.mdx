@@ -1,0 +1,158 @@
+---
+title: "Hardware Economics and Inference"
+description: "Model architecture, compute and memory costs, the Roofline model, latency metrics, and batching."
+---
+
+> Source trace: `AI memoir refine.md`, source lines 465–660 and 754–916.
+
+## Hardware economics of LLMs
+
+The notes identify several interacting parts of an inference system:
+
+- **Model architecture:** Layers, attention, SSM, MLP, and hidden dimensions.
+- **Model parameters:** Weights, tensor shapes, and parameter count.
+- **Quantization:** Numerical representation such as FP16, Q8_0, and Q4_K_M.
+- **Runtime memory allocation:** Weights, KV cache, SSM state, compute buffers, and graph buffers.
+- **Inference operations:** Prefill, decode, token generation, and tool calls.
+- **Observed behaviour:** Latency, throughput, context capacity, reliability, and completion quality.
+
+An AI chatbot has multiple layers of resource consumption. The notes describe a request passing through a chat GUI, an OpenAI-compatible adapter, an inference endpoint or local model server, and then the model's prefill and token-generation steps. Tool results return to the conversation before generation continues. The GPU is principally responsible for model inference, not the entire agent system.
+
+## Model components and attention
+
+An MLP is a type of artificial neural network with input, hidden, and output layers. The notes describe fully connected layers and training with back-propagation and gradient descent.
+
+Attention computes relationships between token positions. Full attention allows each position to attend to all permitted positions; for a sequence of length `N`, the attention score matrix has approximately `N × N` entries. Sliding-window attention restricts the positions available to each token; the notes give a window example of 4,096 tokens and an approximate `N × W` computation.
+
+<Callout title="Correction" tone="warning">
+The source also says attention memory grows exponentially. An `N × N` score matrix grows quadratically with sequence length; see the [technical correction register](/learn/ai-llm-foundations/technical-correction-register).
+</Callout>
+
+## State-space models
+
+An SSM maintains and updates a state that carries information through a sequence. The simplified recurrence in the notes is:
+
+```text
+h_t = A h_(t−1) + B x_t
+y_t = C h_t
+```
+
+`x_t` is the current input, `h_t` is the evolving internal state, and `y_t` is the output. The notes describe `A` and `B` as controlling state evolution and input contribution, with `C` producing an output.
+
+The source contrasts a recurrent state with retaining a separate full record for every earlier token. It also notes that modern selective SSM implementations can have multiple state dimensions, channels, convolution history, and implementation-specific layouts. Hybrid architectures combine full or sliding-window attention with SSM blocks.
+
+```mermaid
+flowchart LR
+    X[Current input x_t] --> U["Update state: h_t = A h_(t-1) + B x_t"]
+    H["Previous state h_(t-1)"] --> U
+    U --> Y[Output y_t = C h_t]
+    U --> HN[State carried to next step]
+```
+
+## Attention heads and context length
+
+The notes describe queries, keys, and values as learned vector projections, not literal questions, labels, or database records:
+
+- **Query (Q):** What a token position is looking for in other permitted positions.
+- **Key (K):** An indexed description used to determine relevance to a query.
+- **Value (V):** Information incorporated into the output after attention weights are calculated.
+
+Multi-head attention runs multiple attention computations in parallel. In multi-query attention (MQA), all query heads share one key/value head. In grouped-query attention (GQA), multiple query heads share each key/value head. In conventional MHA, each query head has its own key/value head.
+
+The source's attention process is listed as generating queries, generating keys, comparing queries against keys, calculating attention scores, normalizing the scores, and using them to combine values.
+
+Context length is the number of tokens the model can process within its supported window. The notes distinguish training context, runtime context capacity, and the maximum context supported by the model architecture. A model trained for a long context is not necessarily economical to run at that context on a particular GPU.
+
+## From model size to inference work
+
+The notes use the simplified dense-model estimate:
+
+```text
+F_token ≈ 2P
+```
+
+where `P` is the number of model parameters and `F_token` estimates forward-pass FLOPs per generated token. For a 27B-parameter model, the notes calculate `2 × 27B = 54 billion FLOPs` per token. This is an approximation for intuition, not a complete performance model.
+
+### Compute capacity and memory bandwidth
+
+Compute capacity describes how quickly a GPU can execute mathematical operations. Memory bandwidth describes how quickly data can move between GPU memory and processing hardware.
+
+| Workload limit | Bottleneck |
+|---|---|
+| Compute-bound | GPU compute capacity |
+| Memory-bound | Data movement / memory bandwidth |
+
+For batch size one, the notes estimate that a substantial portion of the model's weights must be read for each generated token. Their example uses 17 GB of weight data and 600 GB/s theoretical bandwidth:
+
+```text
+T = S / BW
+T = 17 / 600 ≈ 0.0283 seconds
+```
+
+This is an idealized memory-transfer estimate, not a measured token-generation speed.
+
+<Callout title="Source arithmetic flagged" tone="warning">
+The source gives `1 / 0.0293 ≈ 35.3 tokens/s`, while `17 / 600` is approximately `0.0283` seconds. The discrepancy and idealized nature of this estimate are recorded in the [technical correction register](/learn/ai-llm-foundations/technical-correction-register).
+</Callout>
+
+### Roofline model
+
+The Roofline model estimates whether a workload is limited by computation or memory bandwidth. Arithmetic intensity is computation relative to data moved:
+
+```text
+AI = FLOPs / Bytes
+P_attainable = min(P_peak, BW × AI)
+```
+
+The source example uses `P_peak = 100 TFLOPs`, `BW = 600 GB/s`, and `AI = 50 FLOPs/byte`:
+
+```text
+BW × AI = 30 TFLOPs
+P_attainable = min(100, 30) = 30 TFLOPs
+```
+
+This represents a hardware ceiling imposed by compute and data movement; it is not an exact application-speed prediction.
+
+![Illustrative NVIDIA GPU package with surrounding memory components](/ai-llm-foundations/images/inference/nvidia-hbm-package.jpg)
+
+*Illustrative image supplied with the notes; source credited to NVIDIA by the author. The image is not a measurement of inference performance.*
+
+```mermaid
+flowchart LR
+    AI[Arithmetic intensity] --> R{Compare with hardware limit}
+    BW[Memory bandwidth × intensity] --> R
+    PK[Peak compute] --> R
+    R -->|BW × AI is lower| MB[Memory-bound region]
+    R -->|Peak compute is lower| CB[Compute-bound region]
+```
+
+## Latency and throughput
+
+| Measure | Meaning in the notes |
+|---|---|
+| TTFT | Time to produce the first generated token after receiving a request. A simplified form is `T_queue + T_prefill + T_overhead`. Measurement boundaries vary by system. |
+| ITL | Time between successive generated tokens. |
+| Decode TPS | Generated tokens per second; the notes give `TPS_decode ≈ 1 / ITL`. |
+| Request throughput / RPS | Requests completed per unit of time. |
+
+A system that starts quickly but generates slowly may feel sluggish. A system that generates quickly but takes a long time to prefill context may also feel sluggish.
+
+## Batching
+
+Batching processes multiple inputs or sequences in one execution operation. A weight matrix can be reused across several inputs during the same operation, improving GPU utilization and memory transfers. Batching also increases concurrent activation memory, KV-cache requirements, and scheduling complexity.
+
+Traditional static batching waits until a group of requests is ready and can make shorter requests wait for the longest task. Continuous batching allows requests to enter and leave the active batch dynamically as generation proceeds.
+
+```mermaid
+flowchart TD
+    Q[Requests arrive] --> S[Static batch waits for group]
+    S --> P[Process together]
+    P --> W[Wait for longest request]
+    Q --> C[Continuous batching]
+    C --> I[Run one generation iteration]
+    I -->|finished| O[Return completed request]
+    I -->|still active| C
+    Q -->|new request uses an available slot| C
+```
+
+FLOPs measure computation, not speed. Bandwidth measures data movement; VRAM capacity measures available GPU memory; context length measures how much token history can be accommodated; TPS measures generation speed, not output quality or correctness.

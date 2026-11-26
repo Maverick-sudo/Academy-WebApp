@@ -1,0 +1,80 @@
+---
+title: "Mechanistic Interpretability"
+description: "Weights, activations, attention, the residual stream, activation interventions, and weight orthogonalization."
+---
+
+> Source trace: `AI memoir refine.md`, source lines 249–464. Uncertain OCR is retained as `⟦raw⟧` rather than completed by guesswork.
+
+## Mechanistic interpretability
+
+Mechanistic interpretability concerns how a neural network's internal computations relate to its observable behaviour. The notes distinguish inference-time intervention, which changes intermediate values, from weight orthogonalization, which transforms stored parameters.
+
+Neither should be confused with ordinary prompt engineering or retraining a model through gradient-based fine-tuning.
+
+```mermaid
+flowchart LR
+    I[Inference request] --> M[Existing model parameters]
+    M --> A[Activations during forward pass]
+    A --> O[Prediction]
+    A -->|inference-time intervention| A2[Modified activation]
+    A2 --> O
+    M -->|weight orthogonalization| M2[Transformed parameter matrix]
+    M2 --> A
+```
+
+## Weights, activations, and the residual stream
+
+- **Weights:** Learned parameters stored in the model.
+- **Activations:** Intermediate values computed during a forward pass.
+- **Inference:** Running the model to produce a prediction.
+- **Activation intervention:** Changing intermediate values during a forward pass.
+- **Weight modification:** Changing stored parameters.
+
+The tokenizer converts text into token IDs. Each token position gets a numerical representation, which is transformed as it passes through the neural network. Attention allows a token's representation to incorporate information from other token positions. The residual stream is described in the notes as a central pathway through which information is carried and updated across transformer layers.
+
+Learned associations in the weights, contextual interactions through attention, and distributed representations are listed as distinct things to understand. The source's description of how particular concepts map to dimensions is fragmentary; it is not completed here.
+
+## Inference-time intervention
+
+An intervention can be applied at a predetermined layer and position during a forward pass. If an activation vector is `x` and a candidate direction is a **unit vector** `r̂`, the source gives:
+
+```text
+x′ = x − (x · r̂) r̂
+```
+
+This removes the component of `x` along `r̂`. The unit-vector assumption matters. For a non-unit direction, use the norm-adjusted projection recorded in the [technical correction register](./technical-correction-register).
+
+The source's proposed sequence is:
+
+```mermaid
+flowchart LR
+    X[Activation computed by current layer] --> P[Project out selected direction]
+    P --> X2[Modified activation]
+    X2 --> N[Subsequent layer]
+```
+
+The notes say the intervention changes the computation while it runs, rather than permanently changing model parameters. Several phrases in the surrounding explanation are uncertain and have not been reconstructed.
+
+## Weight orthogonalization
+
+For a layer with input vector `x` and weight matrix `W`, the notes use `y = Wx`. They describe moving a projection from the output of the matrix multiplication into the matrix itself.
+
+For a unit direction `r̂`, the source's reconstructed projection matrix is:
+
+```text
+P_r = I − r̂ r̂ᵀ
+W′ = P_r W
+W′x = P_r(Wx)
+```
+
+This identity assumes `r̂` is a unit vector. The source also notes that the limitation of a simplified example is important: model behaviour may be distributed across dimensions and layers, and changing one component does not establish how the rest of the network will behave.
+
+## Training and refusal-related claims
+
+The source discusses instruct datasets, alignment, "abliterated" models, and claims about refusal behaviour being associated with a direction in the residual stream. It also describes weight orthogonalization and inference-time intervention as ways of suppressing a selected component.
+
+<Callout title="Source claims kept separate" tone="warning">
+The notes first describe removing or bypassing a refusal-managing layer, then describe refusal behaviour as mediated by a residual-stream direction. Those descriptions are not equivalent. The notes are preserved as source claims; they are not a validated account of a general or reliable method.
+</Callout>
+
+The source's detailed wording about the training process is damaged in places, including ⟦honda⟧, ⟦Soogle bort⟧, and ⟦sorting⟧. Those fragments are not used to invent a more complete procedure.

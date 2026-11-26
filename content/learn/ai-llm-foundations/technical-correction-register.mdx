@@ -1,0 +1,41 @@
+---
+title: "Technical Correction Register"
+description: "A separate record of technical corrections and unresolved claims in the restored AI and LLM notes."
+---
+
+This register is separate from the restored notes. It records technical corrections without silently rewriting the source. Items marked unresolved need verification against the relevant implementation, model configuration, or original equation before being treated as settled.
+
+## Corrections
+
+| Source issue | Correct interpretation |
+|---|---|
+| Attention memory grows exponentially. | An `N × N` attention score matrix grows quadratically with sequence length. |
+| One query head shares one KV head in the GQA example. | With 32 query heads and 8 KV heads, each KV head serves 4 query heads. |
+| GQA/MQA explains why `d_q` cannot be used for attention scaling. | Query and key dimensions must match for their dot product. Scaling uses `√d_k`; this is independent of whether the model uses GQA or MQA. |
+| Scaling allows extremely sharp softmax probabilities. | Scaling controls attention-logit magnitude and helps prevent excessively concentrated softmax distributions. |
+| FlashAttention eliminates attention memory problems. | FlashAttention reduces intermediate-memory requirements and data movement. It does not eliminate the KV cache or the quadratic computation of full attention. |
+| Model quantization determines KV-cache precision. | Weight quantization and KV-cache quantization are separate choices. Runtime support determines which combinations are available. |
+| Lower precision always improves speed. | Not necessarily. GPU support, kernels, dequantization overhead, batch size, and workload characteristics all matter. |
+| GPU memory is weights plus KV cache. | Runtime compute buffers, activations, workspace, graph buffers, and other allocations also use GPU memory. |
+| `block_count` always equals the number of conventional attention layers. | Hybrid architectures can contain different block types, including attention and SSM blocks. |
+| `4 × 8,192 = 32,168`. | `4 × 8,192 = 32,768`. |
+| A cosine similarity of 0 means vectors are merely "not identical." | A cosine similarity of 0 means the vectors are orthogonal; negative values are also possible. |
+| "Distribution semantics." | The established term is "distributional semantics." |
+| Fine-tuning updates only embedding weights. | Fine-tuning generally updates model weights; it is not limited to embeddings. |
+| "Model CONTENT Protocol." | The protocol name is "Model Context Protocol (MCP)." |
+| The activation projection `x' = x − (x·f)f` applies to any `f`. | For a non-unit direction `f`, use `x' = x − ((x·f)/(f·f))f`. The simpler expression assumes `f` is normalized. |
+
+## Unresolved claims and reconstructions
+
+| Source item | Status |
+|---|---|
+| KV-cache Q4_0 size of `0.5535` bytes per element. | Unverified. The source's stated block-size rationale does not establish this value; confirm against the exact runtime format and allocation implementation. |
+| Damaged attention / FlashAttention equation. | Uncertain reconstruction. The source equation is incomplete or damaged and should not be presented as a verified transcription. |
+| Model metadata such as `block_count`, head counts, context length, and architecture type. | Check the actual model configuration. Metadata names and meanings can vary by format and architecture. |
+| The source's `17 GB / 600 GB/s` decode estimate and `1 / 0.0293 ≈ 35.3` result. | The division shown elsewhere is `17 / 600 ≈ 0.0283` seconds, or about `35.3` tokens/s as an idealized upper bound. `1 / 0.0293` is about `34.1`, not `35.3`. |
+| Source statements about one refusal layer or direction. | The restored notes use both descriptions and they are not equivalent. The source is retained with that inconsistency flagged. |
+| The attention-grid drawing and its row/column explanation. | For `Q · Kᵀ`, rows correspond to queries and columns to keys. The notebook grid appears to label them in the reverse orientation; the source discrepancy remains unresolved. |
+
+## Use
+
+These corrections are publication notes, not edits to the source document. The source wording and its uncertainty markers remain available in the course chapters and source audit.

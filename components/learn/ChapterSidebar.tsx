@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { useSelectedLayoutSegment } from 'next/navigation'
+import { usePathname, useSelectedLayoutSegment } from 'next/navigation'
 import { CheckCircle2, List, RotateCcw } from 'lucide-react'
-import type { LearnChapter } from '@/lib/learn'
+import type { CourseMeta, LearnChapter } from '@/lib/learn'
 import { useCourseProgress } from '@/lib/learnProgress'
 import { cn } from '@/lib/utils'
 import MobileNavDrawer from '@/components/MobileNavDrawer'
@@ -13,22 +13,28 @@ interface ChapterSidebarProps {
   courseSlug: string
   courseTitle: string
   chapters: LearnChapter[]
+  publications?: CourseMeta['publications']
 }
 
 export default function ChapterSidebar({
   courseSlug,
   courseTitle,
   chapters,
+  publications,
 }: ChapterSidebarProps) {
   const [isOpen, setIsOpen] = useState(false)
   const activeChapter = useSelectedLayoutSegment()
+  const pathname = usePathname()
+  const normalizedPath = pathname.replace(/\/+$/, '')
+  const publicationsPath = `/learn/${courseSlug}/publications`
+  const isPublicationsRoute = normalizedPath === publicationsPath || normalizedPath.startsWith(`${publicationsPath}/`)
   const { completedCount, isCompleted, markCompleted, resetProgress, isHydrated } = useCourseProgress(courseSlug)
 
   useEffect(() => {
-    if (activeChapter) {
+    if (activeChapter && chapters.some(chapter => chapter.slug === activeChapter)) {
       markCompleted(activeChapter)
     }
-  }, [activeChapter, markCompleted])
+  }, [activeChapter, chapters, markCompleted])
 
   useEffect(() => {
     const handler = () => {
@@ -82,7 +88,8 @@ export default function ChapterSidebar({
         <p className="text-sm text-slate-500 dark:text-slate-400">{progressLabel}</p>
       </div>
 
-      <ol className="mt-6 flex-1 min-h-0 space-y-2 overflow-y-auto pr-2">
+      <div className="mt-6 flex-1 min-h-0 overflow-y-auto pr-2">
+      <ol className="space-y-2">
         {chapters.map((chapter, index) => {
           const isActive = chapter.slug === activeChapter
           const completed = isCompleted(chapter.slug)
@@ -117,6 +124,54 @@ export default function ChapterSidebar({
         })}
       </ol>
 
+      {publications && publications.length > 0 && (
+        <details className="mt-6" key={isPublicationsRoute ? 'publications-active' : 'publications-inactive'} open={isPublicationsRoute ? true : undefined}>
+          <summary className="cursor-pointer rounded-lg px-2 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+            Publications
+          </summary>
+          <ul className="mt-2 space-y-2">
+            <li>
+              <Link
+                href={publicationsPath}
+                onClick={() => setIsOpen(false)}
+                aria-current={normalizedPath === publicationsPath ? 'page' : undefined}
+                className={cn(
+                  'block rounded-xl border px-4 py-3 text-sm',
+                  normalizedPath === publicationsPath
+                    ? 'border-blue-500/70 bg-blue-50 text-blue-700 dark:border-blue-500/60 dark:bg-blue-950/40 dark:text-blue-200'
+                    : 'border-slate-200 hover:border-blue-300 dark:border-slate-800 dark:hover:border-blue-600',
+                )}
+              >
+                All publications
+              </Link>
+            </li>
+            {publications.map((publication, index) => {
+              const href = `${publicationsPath}/${publication.slug}`
+              const isActive = normalizedPath === href
+              return (
+                <li key={publication.slug}>
+                  <Link
+                    href={href}
+                    onClick={() => setIsOpen(false)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'block rounded-xl border px-4 py-3 text-sm',
+                      isActive
+                        ? 'border-blue-500/70 bg-blue-50 text-blue-700 dark:border-blue-500/60 dark:bg-blue-950/40 dark:text-blue-200'
+                        : 'border-slate-200 hover:border-blue-300 dark:border-slate-800 dark:hover:border-blue-600',
+                    )}
+                  >
+                    <span className="block text-xs text-slate-500 dark:text-slate-400">Publication {String(index + 1).padStart(2, '0')}</span>
+                    <span className="mt-1 block">{publication.title}</span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </details>
+      )}
+      </div>
+
       <button
         type="button"
         onClick={resetProgress}
@@ -137,7 +192,7 @@ export default function ChapterSidebar({
           className="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/70 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200"
         >
           <List className="h-4 w-4" />
-          Chapters
+          {publications?.length ? 'Chapters & publications' : 'Chapters'}
         </button>
       </div>
 
@@ -150,8 +205,12 @@ export default function ChapterSidebar({
           isOpen={isOpen}
           onClose={() => setIsOpen(false)}
           contentClassName="bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100"
+          visibilityClassName="lg:hidden"
         >
           <div className="min-h-full h-full w-full p-6">
+            <button type="button" onClick={() => setIsOpen(false)} className="mb-4 text-sm font-medium text-blue-600 dark:text-blue-400">
+              Close navigation
+            </button>
             {chapterList}
           </div>
         </MobileNavDrawer>
