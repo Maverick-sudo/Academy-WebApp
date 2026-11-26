@@ -3,8 +3,6 @@ const { chromium } = require('playwright')
 const fs = require('fs')
 const path = require('path')
 const os = require('os')
-const pLimitModule = require('p-limit')
-const pLimit = pLimitModule.default || pLimitModule
 const cryptoModule = require('crypto')
 const matter = require('gray-matter')
 
@@ -149,34 +147,33 @@ async function renderMermaidDiagram(code: string, hash: string): Promise<string 
 }
 
 async function processChunk(diagrams: any[], workerIndex: number): Promise<any> {
-  const limit = pLimit(1) // One browser instance at a time per worker
-  
-  const tasks = diagrams.map(diagram => 
-    limit(async () => {
-      const outputPath = path.join(outputDir, `${diagram.hash}.svg`)
-      
-      // Check if already exists and hash matches
-      if (existingManifest[diagram.hash] && fs.existsSync(outputPath)) {
-        console.log(`[Worker ${workerIndex}] ✓ Cached ${diagram.hash} (${path.basename(diagram.filePath)})`)
-        return { hash: diagram.hash, file: `${diagram.hash}.svg`, cached: true }
-      }
-      
-      console.log(`[Worker ${workerIndex}] 🎨 Rendering ${diagram.hash} (${path.basename(diagram.filePath)}:${diagram.lineNumber})`)
-      
-      const svg = await renderMermaidDiagram(diagram.code, diagram.hash)
-      
-      if (svg) {
-        fs.writeFileSync(outputPath, svg, 'utf8')
-        console.log(`[Worker ${workerIndex}] ✅ Saved ${diagram.hash}.svg`)
-        return { hash: diagram.hash, file: `${diagram.hash}.svg`, cached: false }
-      } else {
-        console.log(`[Worker ${workerIndex}] ❌ Failed ${diagram.hash}`)
-        return null
-      }
-    })
-  )
-  
-  return Promise.all(tasks)
+  const results = []
+
+  for (const diagram of diagrams) {
+    const outputPath = path.join(outputDir, `${diagram.hash}.svg`)
+
+    // Check if already exists and hash matches
+    if (existingManifest[diagram.hash] && fs.existsSync(outputPath)) {
+      console.log(`[Worker ${workerIndex}] ✓ Cached ${diagram.hash} (${path.basename(diagram.filePath)})`)
+      results.push({ hash: diagram.hash, file: `${diagram.hash}.svg`, cached: true })
+      continue
+    }
+
+    console.log(`[Worker ${workerIndex}] 🎨 Rendering ${diagram.hash} (${path.basename(diagram.filePath)}:${diagram.lineNumber})`)
+
+    const svg = await renderMermaidDiagram(diagram.code, diagram.hash)
+
+    if (svg) {
+      fs.writeFileSync(outputPath, svg, 'utf8')
+      console.log(`[Worker ${workerIndex}] ✅ Saved ${diagram.hash}.svg`)
+      results.push({ hash: diagram.hash, file: `${diagram.hash}.svg`, cached: false })
+    } else {
+      console.log(`[Worker ${workerIndex}] ❌ Failed ${diagram.hash}`)
+      results.push(null)
+    }
+  }
+
+  return results
 }
 
 function chunkArray(array: any[], size: number): any[][] {
@@ -236,6 +233,10 @@ async function main() {
     }
   }
   
+  if (failedCount > 0) {
+    throw new Error(`Failed to render ${failedCount} Mermaid diagram(s); manifest was not updated.`)
+  }
+
   // Write manifest
   fs.writeFileSync(manifestPath, JSON.stringify(newManifest, null, 2))
   

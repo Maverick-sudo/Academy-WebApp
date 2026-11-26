@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - 'content/**/*.mdx'
+      - '.github/workflows/validate-mdx.yml'
   push:
     branches:
       - main
     paths:
       - 'content/**/*.mdx'
+      - '.github/workflows/validate-mdx.yml'
 
 jobs:
   lint-mdx:
@@ -22,7 +24,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v2
         with:
-          version: 8
+          version: 10.28.2
       
       - name: Setup Node.js
         uses: actions/setup-node@v4
