@@ -3,6 +3,7 @@ import Callout from '@/components/learn/Callout'
 import CodeBlock from '@/components/CodeBlock'
 import ImageZoom from '@/components/ImageZoom'
 import { Prerequisites, Checkpoint } from '@/components/learn/TutorialBlocks'
+import InteractiveExercise from '@/components/learn/InteractiveExercise'
 import { isValidElement, type ComponentProps } from 'react'
 import MermaidDynamic from '@/components/MermaidDynamic'
 
@@ -51,4 +52,5 @@ export const mdxComponents = {
   Callout,
   Prerequisites,
   Checkpoint,
+  Exercise: InteractiveExercise,
 }
