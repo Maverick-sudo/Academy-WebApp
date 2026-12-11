@@ -2,16 +2,19 @@
 
 import { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
+import { Search as SearchIcon } from 'lucide-react'
 
 const Search = dynamic(() => import('./Search'), {
   ssr: false,
   loading: () => (
     <button
-      className="flex items-center gap-2 px-3 py-1.5 text-sm text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700 rounded-md"
+      type="button"
+      className="inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 text-sm text-[var(--muted-foreground)] bg-[var(--surface)] border border-[var(--border)] rounded-lg"
       aria-label="Loading search"
       disabled
     >
-      <span>Search</span>
+      <SearchIcon className="w-4 h-4" aria-hidden="true" />
+      <span className="hidden md:inline">Search</span>
     </button>
   ),
 })
@@ -19,46 +22,77 @@ const Search = dynamic(() => import('./Search'), {
 export default function SearchLauncher() {
   const [loadSearch, setLoadSearch] = useState(false)
   const [openOnLoad, setOpenOnLoad] = useState(false)
+  const [initialQuery, setInitialQuery] = useState('')
+  const [shortcutLabel, setShortcutLabel] = useState('Ctrl K')
+
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)) {
+      setShortcutLabel('⌘K')
+    }
+  }, [])
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setLoadSearch(true)
+        setOpenOnLoad(true)
+      } else if (
+        e.key === '/' &&
+        !(e.target instanceof HTMLInputElement) &&
+        !(e.target instanceof HTMLTextAreaElement) &&
+        !(e.target as HTMLElement | null)?.isContentEditable
+      ) {
         e.preventDefault()
         setLoadSearch(true)
         setOpenOnLoad(true)
       }
     }
 
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
-
-  useEffect(() => {
-    if (openOnLoad) {
-      const id = window.setTimeout(() => setOpenOnLoad(false), 0)
-      return () => window.clearTimeout(id)
+    const handleOpenEvent = (e: Event) => {
+      const detail = (e as CustomEvent<{ query?: string }>).detail
+      if (detail?.query) setInitialQuery(detail.query)
+      setLoadSearch(true)
+      setOpenOnLoad(true)
     }
-  }, [openOnLoad])
+
+    window.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('academy:open-search', handleOpenEvent)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('academy:open-search', handleOpenEvent)
+    }
+  }, [])
 
   if (!loadSearch) {
     return (
       <button
+        type="button"
         onClick={() => {
           setLoadSearch(true)
           setOpenOnLoad(true)
         }}
-        className="flex items-center gap-2 px-3 py-1.5 text-sm text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700 rounded-md hover:border-slate-400 dark:hover:border-slate-600 transition-colors"
+        aria-label={`Search Academy (${shortcutLabel})`}
+        className="inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 text-sm text-[var(--muted-foreground)] bg-[var(--surface)] border border-[var(--border)] rounded-lg hover:border-[var(--border-strong)] hover:text-[var(--foreground)] transition-colors"
       >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-        <span>Search</span>
-        <kbd className="hidden sm:inline-block px-2 py-0.5 text-xs font-semibold bg-slate-100 dark:bg-slate-800 rounded">
-          ⌘K
+        <SearchIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span className="hidden md:inline">Search</span>
+        <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[11px] font-mono font-medium bg-[var(--muted)] text-[var(--muted-foreground)] rounded border border-[var(--border)]">
+          {shortcutLabel}
         </kbd>
       </button>
     )
   }
 
-  return <Search initialOpen={openOnLoad} enableShortcut={false} />
+  return (
+    <Search
+      initialOpen={openOnLoad}
+      initialQuery={initialQuery}
+      enableShortcut={true}
+      onCloseExternal={() => {
+        setOpenOnLoad(false)
+        setInitialQuery('')
+      }}
+    />
+  )
 }
