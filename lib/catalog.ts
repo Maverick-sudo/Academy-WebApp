@@ -41,6 +41,12 @@ export interface CatalogEntry {
   courseTitle?: string
 }
 
+export interface PublicationAttachment {
+  name: string
+  href: string
+  description?: string
+}
+
 export interface PublicationEntry {
   slug: string
   title: string
@@ -51,6 +57,7 @@ export interface PublicationEntry {
   subject: CatalogSubject
   tags: string[]
   series?: string
+  attachments?: PublicationAttachment[]
   content: string
 }
 
@@ -204,6 +211,12 @@ export const getPublications = cache((): PublicationEntry[] => {
         ? data.description.trim()
         : plain.slice(0, 180) + (plain.length > 180 ? '…' : '')
 
+    const attachments: PublicationAttachment[] = Array.isArray(data.attachments)
+      ? data.attachments
+          .filter((a): a is PublicationAttachment => Boolean(a && typeof a.name === 'string' && typeof a.href === 'string'))
+          .map((a) => ({ name: a.name, href: a.href, description: a.description }))
+      : []
+
     items.push({
       slug,
       title,
@@ -214,6 +227,7 @@ export const getPublications = cache((): PublicationEntry[] => {
       subject: inferSubject(`${slug} ${title} ${Array.isArray(data.tags) ? data.tags.join(' ') : ''}`),
       tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
       series: typeof data.series === 'string' ? data.series : undefined,
+      attachments: attachments.length > 0 ? attachments : undefined,
       content,
     })
   }
@@ -318,7 +332,7 @@ export const getCatalog = cache(async (): Promise<CatalogEntry[]> => {
     })
   }
 
-  // 4. Static Lab Catalogue entries
+  // 4. Static Lab Catalogue + Imported Azure Lab Guides
   for (const lab of LAB_CATALOG) {
     entries.push({
       id: `lab:${lab.id}`,
@@ -329,6 +343,29 @@ export const getCatalog = cache(async (): Promise<CatalogEntry[]> => {
       subject: lab.subject,
       difficulty: lab.difficulty,
     })
+  }
+
+  const labsDir = path.join(process.cwd(), 'content', 'labs')
+  if (fs.existsSync(labsDir)) {
+    for (const track of ['az-104', 'az-700', 'az-700-demos']) {
+      const trackDir = path.join(labsDir, track)
+      if (!fs.existsSync(trackDir)) continue
+      for (const file of fs.readdirSync(trackDir)) {
+        if (!file.endsWith('.md') || file.startsWith('.')) continue
+        const raw = fs.readFileSync(path.join(trackDir, file), 'utf8')
+        const { data } = matter(raw)
+        const slug = file.replace(/\.md$/i, '')
+        entries.push({
+          id: `lab:${track}/${slug}`,
+          kind: 'lab',
+          title: typeof data.title === 'string' ? data.title : slug,
+          description: typeof data.description === 'string' ? data.description : '',
+          href: `/labs/${track}/${slug}`,
+          subject: track === 'az-104' ? 'cloud' : 'networking',
+          difficulty: normalizeDifficulty(data.difficulty),
+        })
+      }
+    }
   }
 
   return entries
@@ -366,7 +403,7 @@ export async function getCatalogStats() {
   const chapters = catalog.filter(e => e.kind === 'chapter').length
   const projects = catalog.filter(e => e.kind === 'project').length
   const publications = catalog.filter(e => e.kind === 'publication').length
-  const labs = LAB_CATALOG.length
+  const labs = catalog.filter(e => e.kind === 'lab').length
 
   return { docs, courses, chapters, projects, publications, labs }
 }

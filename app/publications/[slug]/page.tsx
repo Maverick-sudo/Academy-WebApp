@@ -8,6 +8,7 @@ import { remarkPlugins, rehypePlugins } from '@/lib/markdown-plugins'
 import CodeBlock from '@/components/CodeBlock'
 import BookmarkButton from '@/components/BookmarkButton'
 import RecentlyViewedTracker from '@/components/RecentlyViewedTracker'
+import LabFilesPanel from '@/components/labs/LabFilesPanel'
 
 interface PublicationPageProps {
   params: Promise<{ slug: string }>
@@ -90,6 +91,13 @@ export default async function PublicationDetailPage({ params }: PublicationPageP
           </span>
         </div>
       </header>
+
+      {pub.attachments && pub.attachments.length > 0 && (
+        <LabFilesPanel
+          title="Downloadable Templates & Resources"
+          files={pub.attachments}
+        />
+      )}
 
       {seriesItems.length > 1 && (
         <aside

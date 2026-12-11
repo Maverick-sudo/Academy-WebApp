@@ -380,6 +380,50 @@ function generateSearchIndex() {
     }
   }
 
+  // 4. Imported Lab Guides (content/labs/{az-104, az-700, az-700-demos})
+  const labsDir = path.join(contentDir, 'labs');
+  if (fs.existsSync(labsDir)) {
+    const tracks = fs
+      .readdirSync(labsDir)
+      .filter(name => !shouldSkip(name) && fs.statSync(path.join(labsDir, name)).isDirectory());
+
+    for (const track of tracks) {
+      const trackPath = path.join(labsDir, track);
+      const labFiles = getMarkdownFiles(trackPath);
+      for (const file of labFiles) {
+        const fullPath = path.join(trackPath, file);
+        const raw = fs.readFileSync(fullPath, 'utf8');
+        let data = {};
+        let content = raw;
+        try {
+          const parsed = matter(raw);
+          data = parsed.data || {};
+          content = parsed.content || '';
+        } catch {
+          // fallback
+        }
+
+        const slug = file.replace(/\.(md|mdx)$/i, '');
+        const { firstH1, headings } = extractHeadings(content);
+        const title = (typeof data.title === 'string' && data.title.trim()) || firstH1 || formatDisplayTitle(slug);
+        const plainText = stripMarkdown(content);
+
+        shards.project.push({
+          id: `lab:${track}/${slug}`,
+          kind: 'project',
+          title,
+          description: (typeof data.description === 'string' && data.description.trim()) || plainText.slice(0, 160),
+          href: `/labs/${encodeURIComponent(track)}/${encodeURIComponent(slug)}`,
+          slug: `${track}/${slug}`,
+          subject: track === 'az-104' ? 'cloud' : 'networking',
+          difficulty: normalizeDifficulty(data.difficulty),
+          headings,
+          content: plainText.slice(0, 2400),
+        });
+      }
+    }
+  }
+
   // Write sharded files + manifest
   const filesMap = {};
   let totalDocs = 0;
