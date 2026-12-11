@@ -6,6 +6,7 @@ import { ArrowLeft, Clock, Calendar, User, Layers } from 'lucide-react'
 import { getPublications, getPublicationBySlug, getRelatedEntries, SUBJECT_LABELS } from '@/lib/catalog'
 import { remarkPlugins, rehypePlugins } from '@/lib/markdown-plugins'
 import CodeBlock from '@/components/CodeBlock'
+import ImageZoom from '@/components/ImageZoom'
 import BookmarkButton from '@/components/BookmarkButton'
 import RecentlyViewedTracker from '@/components/RecentlyViewedTracker'
 import LabFilesPanel from '@/components/labs/LabFilesPanel'
@@ -129,7 +130,7 @@ export default async function PublicationDetailPage({ params }: PublicationPageP
         </aside>
       )}
 
-      <div className="prose prose-lg dark:prose-invert mt-10 max-w-[70ch] leading-relaxed">
+      <div className="prose prose-base sm:prose-lg dark:prose-invert mt-10 max-w-[72ch] leading-relaxed">
         <ReactMarkdown
           remarkPlugins={remarkPlugins}
           rehypePlugins={rehypePlugins}
@@ -137,6 +138,21 @@ export default async function PublicationDetailPage({ params }: PublicationPageP
             h1: () => null,
             pre({ children }) {
               return <CodeBlock>{children}</CodeBlock>
+            },
+            img({ src, alt }) {
+              if (!src || typeof src !== 'string') return null
+              return (
+                <span className="block my-6 rounded-xl border border-[var(--border)] bg-white dark:bg-slate-900 p-2">
+                  <ImageZoom src={src} alt={alt || 'Publication diagram'} />
+                </span>
+              )
+            },
+            table({ children }) {
+              return (
+                <div className="my-6 overflow-x-auto rounded-lg border border-[var(--border)]">
+                  <table className="my-0">{children}</table>
+                </div>
+              )
             },
           }}
         >
