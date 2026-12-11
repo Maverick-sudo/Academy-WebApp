@@ -98,8 +98,8 @@ export const getCourseMeta = cache(async (course: string): Promise<CourseMeta | 
   }
 
   try {
-    const module = await import(`@/content/learn/${course}/meta`)
-    const meta = (module.default ?? module.meta ?? module) as CourseMeta
+    const courseModule = await import(`@/content/learn/${course}/meta`)
+    const meta = (courseModule.default ?? courseModule.meta ?? courseModule) as CourseMeta
     if (shouldCache) {
       courseMetaCache.set(course, meta)
     }

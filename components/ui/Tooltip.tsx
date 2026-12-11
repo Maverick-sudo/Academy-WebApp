@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 export interface TooltipProps {
@@ -17,14 +17,17 @@ export default function Tooltip({
   delay = 200 
 }: TooltipProps) {
   const [isVisible, setIsVisible] = useState(false);
-  let timeoutId: NodeJS.Timeout;
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleMouseEnter = () => {
-    timeoutId = setTimeout(() => setIsVisible(true), delay);
+    timeoutRef.current = setTimeout(() => setIsVisible(true), delay);
   };
 
   const handleMouseLeave = () => {
-    clearTimeout(timeoutId);
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
     setIsVisible(false);
   };
 

@@ -110,7 +110,7 @@ export default function StudyNotesIndexPage() {
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-blue-600 dark:text-blue-400 mt-0.5">•</span>
-                <span><strong>Key concepts</strong> give you a quick overview of what you'll learn</span>
+                <span><strong>Key concepts</strong> give you a quick overview of what you&apos;ll learn</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-blue-600 dark:text-blue-400 mt-0.5">•</span>

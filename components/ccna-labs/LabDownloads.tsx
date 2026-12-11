@@ -112,7 +112,7 @@ export default function LabDownloads() {
 
         <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-800">
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            💡 <strong>Tip:</strong> Start with the "CCNA Complete Lab" for comprehensive practice, or choose specific scenarios based on your learning goals.
+            <strong>Tip:</strong> Start with the &ldquo;CCNA Complete Lab&rdquo; for comprehensive practice, or choose specific scenarios based on your learning goals.
           </p>
         </div>
 
