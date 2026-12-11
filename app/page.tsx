@@ -1,239 +1,389 @@
 import Link from 'next/link'
-import Profile from '@/components/Profile'
-import Button from '@/components/ui/Button'
-import { ArrowRight, BookOpen, Shield, Network, Code, Zap, FileText, Rocket } from 'lucide-react'
+import {
+  ArrowRight,
+  BookOpen,
+  Newspaper,
+  FlaskConical,
+  GraduationCap,
+  Network,
+  Shield,
+  Cloud,
+  Code2,
+  Cpu,
+  Database,
+  Sparkles,
+  Terminal,
+  Clock,
+} from 'lucide-react'
+import HeroSearchTrigger from '@/components/HeroSearchTrigger'
+import { getCatalog, getCatalogStats, SUBJECT_LABELS, type CatalogSubject } from '@/lib/catalog'
+import { getAllCourses } from '@/lib/learn'
+import { pluralize } from '@/lib/title'
 
 export const dynamic = 'force-static'
 export const revalidate = 3600
 
-export default function HomePage() {
+const SUBJECT_CARDS: Array<{
+  subject: CatalogSubject
+  href: string
+  description: string
+  icon: typeof Network
+}> = [
+  {
+    subject: 'networking',
+    href: '/docs/study-notes/networking-ccna-ccnp',
+    description: 'CCNA/CCNP fundamentals, OSPF, BGP, VLANs, subnetting, and enterprise design.',
+    icon: Network,
+  },
+  {
+    subject: 'security',
+    href: '/docs/study-notes/security',
+    description: 'Offensive security, OWASP Top 10, Active Directory, and defensive operations.',
+    icon: Shield,
+  },
+  {
+    subject: 'cloud',
+    href: '/learn/cloud-networking',
+    description: 'Azure ExpressRoute, AWS infrastructure, cloud administration, and Ansible automation.',
+    icon: Cloud,
+  },
+  {
+    subject: 'ai',
+    href: '/learn/ai-llm-foundations',
+    description: 'Transformer mechanics, attention, inference systems, and modern LLM foundations.',
+    icon: Sparkles,
+  },
+  {
+    subject: 'programming',
+    href: '/docs/study-notes/programming-languages',
+    description: 'Python, JavaScript, PHP, security tooling, and web engineering essentials.',
+    icon: Code2,
+  },
+  {
+    subject: 'architecture',
+    href: '/docs/study-notes/low-level-languages',
+    description: 'Assembly, C/C++, system architecture, memory, and operating system internals.',
+    icon: Cpu,
+  },
+  {
+    subject: 'databases',
+    href: '/docs/study-notes/databases',
+    description: 'Relational design, SQL query execution, indexing, and data modeling.',
+    icon: Database,
+  },
+]
+
+export default async function HomePage() {
+  const [stats, courses, catalog] = await Promise.all([
+    getCatalogStats(),
+    getAllCourses(),
+    getCatalog(),
+  ])
+
+  const featuredCourses = [...courses]
+    .sort((a, b) => b.chapters.length - a.chapters.length)
+    .slice(0, 6)
+
+  const recentDocs = catalog
+    .filter((item) => item.kind === 'doc' || item.kind === 'project')
+    .sort((a, b) => (b.updated || '').localeCompare(a.updated || ''))
+    .slice(0, 6)
+
   return (
     <div className="w-full">
-      {/* Hero Section with Gradient */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-blue-50 via-cyan-50 to-slate-50 dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-900 border-b border-slate-200 dark:border-slate-800">
-        <div className="absolute inset-0 bg-grid-slate-100 dark:bg-grid-slate-800/20 [mask-image:linear-gradient(0deg,transparent,black)] pointer-events-none" />
-        
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl py-20 lg:py-28 relative">
-          <div className="text-center max-w-4xl mx-auto space-y-8">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-sm font-medium">
-              <Zap className="w-4 h-4" />
-              Professional Documentation Hub
-            </div>
-
-            {/* Main Heading */}
-            <h1 className="text-5xl lg:text-6xl font-bold leading-tight">
-              <span className="bg-gradient-to-r from-blue-600 via-cyan-600 to-blue-700 dark:from-blue-400 dark:via-cyan-400 dark:to-blue-500 bg-clip-text text-transparent">
-                Technical Knowledge
-              </span>
-              <br />
-              <span className="text-slate-900 dark:text-slate-100">Base & Projects</span>
+      {/* Editorial Search-First Hero */}
+      <section className="border-b border-[var(--border)] bg-[var(--background)]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+          <div className="max-w-3xl space-y-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--primary)]">
+              Technical Learning Studio
+            </p>
+            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-tight leading-[1.12] text-[var(--foreground)]">
+              Read the theory. Follow the path. Practice in the lab.
             </h1>
-
-            {/* Description */}
-            <p className="text-xl leading-relaxed text-slate-700 dark:text-slate-300 max-w-3xl mx-auto">
-              Comprehensive documentation covering cybersecurity operations, network infrastructure automation, 
-              and full-stack development. Built from hands-on experience securing systems, architecting networks, 
-              and developing production applications.
+            <p className="text-lg sm:text-xl text-[var(--muted-foreground)] leading-relaxed max-w-2xl">
+              Academy brings structured reference documentation, engineering publications, guided learning paths, and practical labs into one coherent place.
             </p>
 
-            {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-              <Link href="/docs/study-notes">
-                <Button size="lg" className="gap-2 shadow-lg shadow-blue-500/20 hover:shadow-xl hover:shadow-blue-500/30">
-                  <BookOpen className="w-5 h-5" />
-                  Explore Documentation
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
-              </Link>
-              <Link href="/learn">
-                <Button variant="secondary" size="lg" className="gap-2">
-                  <Rocket className="w-5 h-5" />
-                  Interactive Learning
-                </Button>
-              </Link>
+            <div className="pt-2">
+              <HeroSearchTrigger />
             </div>
 
-            {/* Stats Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-12">
-              <div className="space-y-2">
-                <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">20+</div>
-                <div className="text-sm text-slate-600 dark:text-slate-400">Study Notes</div>
+            {/* Live Catalog Metrics (no hard-coded vanity numbers) */}
+            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-[var(--border)] max-w-2xl">
+              <div>
+                <dt className="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">Docs</dt>
+                <dd className="mt-1 text-2xl font-semibold text-[var(--foreground)]">{stats.docs}</dd>
               </div>
-              <div className="space-y-2">
-                <div className="text-3xl font-bold text-cyan-600 dark:text-cyan-400">50+</div>
-                <div className="text-sm text-slate-600 dark:text-slate-400">Lab Scenarios</div>
+              <div>
+                <dt className="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">Learning Paths</dt>
+                <dd className="mt-1 text-2xl font-semibold text-[var(--foreground)]">{stats.courses}</dd>
               </div>
-              <div className="space-y-2">
-                <div className="text-3xl font-bold text-purple-600 dark:text-purple-400">10+</div>
-                <div className="text-sm text-slate-600 dark:text-slate-400">Python Tools</div>
+              <div>
+                <dt className="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">Path Chapters</dt>
+                <dd className="mt-1 text-2xl font-semibold text-[var(--foreground)]">{stats.chapters}</dd>
               </div>
-              <div className="space-y-2">
-                <div className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">5+</div>
-                <div className="text-sm text-slate-600 dark:text-slate-400">Automation Playbooks</div>
+              <div>
+                <dt className="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">Lab Scenarios</dt>
+                <dd className="mt-1 text-2xl font-semibold text-[var(--foreground)]">{stats.labs}</dd>
               </div>
-            </div>
+            </dl>
           </div>
         </div>
       </section>
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-6 max-w-6xl py-12 lg:py-16">
-        <div className="space-y-16">
-          {/* Features Section */}
-          <section>
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-slate-900 dark:text-slate-100 mb-4">
-                What You'll Find Here
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 space-y-20">
+        {/* Three Connected Pillars */}
+        <section aria-labelledby="pillars-heading">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <h2 id="pillars-heading" className="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
+                One learning journey, three connected spaces
               </h2>
-              <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-                Curated resources built from real-world projects and hands-on learning
+              <p className="mt-2 text-sm sm:text-base text-[var(--muted-foreground)]">
+                Move smoothly from reference documentation to long-form tutorials and hands-on experimentation.
               </p>
             </div>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <div className="group p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-lg hover:shadow-blue-500/10 dark:hover:shadow-blue-500/5 transition-all duration-300">
-                <div className="w-12 h-12 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <Shield className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <Link
+              href="/docs/study-notes"
+              className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 hover:border-[var(--primary)] transition-colors"
+            >
+              <div>
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--primary)] mb-4">
+                  <BookOpen className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2">Security-First</h3>
-                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Penetration testing methodologies, vulnerability assessments, and secure development practices
+                <h3 className="text-lg font-semibold text-[var(--foreground)] group-hover:text-[var(--primary)] transition-colors">
+                  Knowledge Library
+                </h3>
+                <p className="mt-2 text-sm text-[var(--muted-foreground)] leading-relaxed">
+                  Structured reference notes, protocol breakdowns, Mermaid diagrams, and deep dives across networking, security, and systems.
                 </p>
               </div>
+              <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary)]">
+                Browse documentation
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+              </div>
+            </Link>
 
-              <div className="group p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-lg hover:shadow-cyan-500/10 dark:hover:shadow-cyan-500/5 transition-all duration-300">
-                <div className="w-12 h-12 rounded-lg bg-cyan-100 dark:bg-cyan-900/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <Network className="w-6 h-6 text-cyan-600 dark:text-cyan-400" />
+            <Link
+              href="/publications"
+              className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 hover:border-[var(--primary)] transition-colors"
+            >
+              <div>
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--primary)] mb-4">
+                  <Newspaper className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2">Infrastructure</h3>
-                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Network automation with Ansible, enterprise designs, CCNA/CCNP labs, and cloud architecture
+                <h3 className="text-lg font-semibold text-[var(--foreground)] group-hover:text-[var(--primary)] transition-colors">
+                  Engineering Publications
+                </h3>
+                <p className="mt-2 text-sm text-[var(--muted-foreground)] leading-relaxed">
+                  Long-form technical articles, practical walkthroughs, architecture investigations, and engineering journals.
                 </p>
               </div>
+              <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary)]">
+                Read publications
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+              </div>
+            </Link>
 
-              <div className="group p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-lg hover:shadow-purple-500/10 dark:hover:shadow-purple-500/5 transition-all duration-300">
-                <div className="w-12 h-12 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <Code className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+            <Link
+              href="/labs"
+              className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 hover:border-[var(--primary)] transition-colors"
+            >
+              <div>
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--primary)] mb-4">
+                  <FlaskConical className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2">Development</h3>
-                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Full-stack projects, security tools in Python, automation scripts, and development best practices
+                <h3 className="text-lg font-semibold text-[var(--foreground)] group-hover:text-[var(--primary)] transition-colors">
+                  Interactive Labs
+                </h3>
+                <p className="mt-2 text-sm text-[var(--muted-foreground)] leading-relaxed">
+                  Downloadable Packet Tracer topologies and Ansible playbooks today; browser-based Linux, security, and network labs on the roadmap.
                 </p>
               </div>
-            </div>
-          </section>
+              <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary)]">
+                Explore lab catalogue
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+              </div>
+            </Link>
+          </div>
+        </section>
 
-          {/* Content Navigation */}
-          <section>
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-slate-900 dark:text-slate-100 mb-4">
-                Documentation & Projects
+        {/* Featured Learning Paths */}
+        <section aria-labelledby="paths-heading">
+          <div className="flex items-end justify-between gap-4 mb-8">
+            <div>
+              <h2 id="paths-heading" className="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
+                Featured learning paths
               </h2>
-              <p className="text-lg text-slate-600 dark:text-slate-400">
-                Browse through organized collections of study materials and project implementations
+              <p className="mt-2 text-sm sm:text-base text-[var(--muted-foreground)]">
+                Ordered curricula with chapter progress tracking and estimated reading times.
               </p>
             </div>
+            <Link
+              href="/learn"
+              className="shrink-0 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary)] hover:underline"
+            >
+              All {stats.courses} paths
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Link 
-                href="/docs/study-notes"
-                className="group block p-8 border-2 border-slate-200 dark:border-slate-800 rounded-xl hover:border-blue-500 dark:hover:border-blue-500 transition-all duration-300 bg-white dark:bg-slate-900 hover:shadow-xl hover:shadow-blue-500/10"
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {featuredCourses.map((course) => (
+              <Link
+                key={course.slug}
+                href={`/learn/${course.slug}`}
+                className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 hover:border-[var(--primary)] transition-colors"
               >
-                <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] mb-3">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[var(--primary)]">
+                      <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
+                      {pluralize(course.chapters.length, 'chapter')}
+                    </span>
+                    {course.meta.difficulty && (
+                      <span className="rounded-full border border-[var(--border)] px-2 py-0.5">
+                        {course.meta.difficulty}
+                      </span>
+                    )}
                   </div>
-                  <div>
-                    <h3 className="text-xl font-semibold mb-2 text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                      📚 Study Notes
-                    </h3>
-                    <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                      Comprehensive notes on networking (CCNA/CCNP), security (ethical hacking, web security), and programming
-                    </p>
-                    <div className="mt-3 text-sm font-medium text-blue-600 dark:text-blue-400 flex items-center gap-2">
-                      View all notes
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </div>
-                  </div>
+                  <h3 className="text-base font-semibold text-[var(--foreground)] group-hover:text-[var(--primary)] transition-colors">
+                    {course.meta.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-[var(--muted-foreground)] line-clamp-2 leading-relaxed">
+                    {course.meta.description}
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                  <span>{course.meta.duration || 'Self-paced'}</span>
+                  <span className="font-medium text-[var(--primary)]">Start path →</span>
                 </div>
               </Link>
+            ))}
+          </div>
+        </section>
 
-              <Link 
-                href="/docs/automation"
-                className="group block p-8 border-2 border-slate-200 dark:border-slate-800 rounded-xl hover:border-cyan-500 dark:hover:border-cyan-500 transition-all duration-300 bg-white dark:bg-slate-900 hover:shadow-xl hover:shadow-cyan-500/10"
+        {/* Explore by Subject */}
+        <section aria-labelledby="subjects-heading">
+          <div className="mb-8">
+            <h2 id="subjects-heading" className="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
+              Explore by subject
+            </h2>
+            <p className="mt-2 text-sm sm:text-base text-[var(--muted-foreground)]">
+              Jump directly into a technical discipline.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {SUBJECT_CARDS.map(({ subject, href, description, icon: Icon }) => (
+              <Link
+                key={subject}
+                href={href}
+                className="group flex items-start gap-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 hover:border-[var(--primary)] transition-colors"
               >
-                <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-cyan-100 dark:bg-cyan-900/30 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <Zap className="w-6 h-6 text-cyan-600 dark:text-cyan-400" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-semibold mb-2 text-slate-900 dark:text-slate-100 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">
-                      🤖 Automation
-                    </h3>
-                    <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                      Ansible-based automation for Cisco OSPF routing configurations in lab environments
-                    </p>
-                    <div className="mt-3 text-sm font-medium text-cyan-600 dark:text-cyan-400 flex items-center gap-2">
-                      View playbooks
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </div>
-                  </div>
+                <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--surface)] text-[var(--primary)] border border-[var(--border)]">
+                  <Icon className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold text-[var(--foreground)] group-hover:text-[var(--primary)] transition-colors">
+                    {SUBJECT_LABELS[subject]}
+                  </h3>
+                  <p className="mt-1 text-sm text-[var(--muted-foreground)] leading-relaxed">
+                    {description}
+                  </p>
                 </div>
               </Link>
+            ))}
+          </div>
+        </section>
 
-              <Link 
-                href="/docs/CCNA-Labs/Packet-Tracer"
-                className="group block p-8 border-2 border-slate-200 dark:border-slate-800 rounded-xl hover:border-purple-500 dark:hover:border-purple-500 transition-all duration-300 bg-white dark:bg-slate-900 hover:shadow-xl hover:shadow-purple-500/10"
+        {/* Recently Updated Documentation */}
+        <section aria-labelledby="recent-heading">
+          <div className="flex items-end justify-between gap-4 mb-8">
+            <div>
+              <h2 id="recent-heading" className="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
+                Recently updated documentation
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-[var(--muted-foreground)]">
+                Latest study notes, architecture references, and automation guides.
+              </p>
+            </div>
+            <Link
+              href="/docs/study-notes"
+              className="shrink-0 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary)] hover:underline"
+            >
+              All docs
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--card)]">
+            {recentDocs.map((doc) => (
+              <Link
+                key={doc.id}
+                href={doc.href}
+                className="group flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-5 py-4 hover:bg-[var(--surface)] transition-colors"
               >
-                <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <Network className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-semibold mb-2 text-slate-900 dark:text-slate-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-                      🌐 CCNA Labs
-                    </h3>
-                    <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                      Cisco Packet Tracer labs covering campus networks, enterprise designs, and complete CCNA scenarios
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-medium text-[var(--foreground)] group-hover:text-[var(--primary)] transition-colors truncate">
+                    {doc.title}
+                  </h3>
+                  {doc.description && (
+                    <p className="mt-0.5 text-xs sm:text-sm text-[var(--muted-foreground)] truncate">
+                      {doc.description}
                     </p>
-                    <div className="mt-3 text-sm font-medium text-purple-600 dark:text-purple-400 flex items-center gap-2">
-                      Download labs
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </div>
-                  </div>
+                  )}
+                </div>
+                <div className="flex items-center gap-3 shrink-0 text-xs text-[var(--muted-foreground)]">
+                  <span className="rounded px-2 py-0.5 bg-[var(--surface)] border border-[var(--border)]">
+                    {SUBJECT_LABELS[doc.subject]}
+                  </span>
+                  {doc.readingMinutes && (
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                      {doc.readingMinutes} min
+                    </span>
+                  )}
                 </div>
               </Link>
+            ))}
+          </div>
+        </section>
 
-              <Link 
-                href="/docs/Python-Projects"
-                className="group block p-8 border-2 border-slate-200 dark:border-slate-800 rounded-xl hover:border-emerald-500 dark:hover:border-emerald-500 transition-all duration-300 bg-white dark:bg-slate-900 hover:shadow-xl hover:shadow-emerald-500/10"
+        {/* Interactive Labs Coming Soon (Instrument Surface Preview) */}
+        <section
+          data-surface="instrument"
+          aria-labelledby="labs-banner-heading"
+          className="rounded-2xl border border-[var(--border)] p-8 lg:p-10"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="max-w-2xl space-y-3">
+              <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400">
+                <Terminal className="w-4 h-4" aria-hidden="true" />
+                <span>Labs · Staged Roadmap</span>
+              </div>
+              <h2 id="labs-banner-heading" className="text-2xl sm:text-3xl font-semibold text-slate-100">
+                Practical labs, built for real execution
+              </h2>
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                Download CCNA Packet Tracer topologies and Ansible OSPF playbooks today. Browser-based Linux environments, isolated security targets, and Containerlab network simulations are planned as a dedicated execution service in Stage 4.
+              </p>
+            </div>
+            <div className="shrink-0">
+              <Link
+                href="/labs"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-emerald-500 text-slate-950 font-semibold text-sm hover:bg-emerald-400 transition-colors"
               >
-                <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <Code className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-semibold mb-2 text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                      🐍 Python Projects
-                    </h3>
-                    <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                      Security tools: network analyzers, backdoors, vulnerability scanners, ARP spoofers, and more
-                    </p>
-                    <div className="mt-3 text-sm font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-                      View projects
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </div>
-                  </div>
-                </div>
+                Explore lab catalogue
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
-          </section>
-
-          {/* Profile Section */}
-          <section id="profile" className="pt-8 border-t border-slate-200 dark:border-slate-800">
-            <Profile />
-          </section>
-        </div>
+          </div>
+        </section>
       </div>
     </div>
   )
