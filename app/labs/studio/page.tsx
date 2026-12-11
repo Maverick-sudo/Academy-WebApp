@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft, BookOpen } from 'lucide-react'
 import NetworkTopologySim from '@/components/labs/NetworkTopologySim'
-import TerminalPrototype from '@/components/labs/TerminalPrototype'
+import LiveSandboxTerminal from '@/components/labs/LiveSandboxTerminal'
 import InteractiveExercise from '@/components/learn/InteractiveExercise'
 
 export const metadata: Metadata = {
@@ -54,7 +54,7 @@ export default function LabStudioPage() {
             Practice Linux networking and Cisco IOS diagnostic commands. Stage 4 will connect this interface to disposable Containerlab and VM sandboxes.
           </p>
         </div>
-        <TerminalPrototype />
+        <LiveSandboxTerminal />
       </div>
 
       <InteractiveExercise
