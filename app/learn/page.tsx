@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import CourseCard from '@/components/learn/CourseCard'
+import PathsExplorer from '@/components/learn/PathsExplorer'
 import { getAllCourses } from '@/lib/learn'
+import { inferSubject, SUBJECT_LABELS } from '@/lib/catalog'
 
 export const metadata: Metadata = {
   title: 'Learning Paths',
@@ -12,77 +13,42 @@ export const revalidate = 3600
 
 export default async function LearnPage() {
   const courses = await getAllCourses()
-  const domains = new Map<string, Map<string, typeof courses>>()
-  const otherCourses = courses.filter(course => !course.meta.hierarchy)
 
-  for (const course of courses) {
-    const hierarchy = course.meta.hierarchy
-    if (!hierarchy) continue
-    if (!domains.has(hierarchy.domain)) domains.set(hierarchy.domain, new Map())
-    const subdomains = domains.get(hierarchy.domain)!
-    if (!subdomains.has(hierarchy.subdomain)) subdomains.set(hierarchy.subdomain, [])
-    subdomains.get(hierarchy.subdomain)!.push(course)
-  }
+  const pathItems = courses
+    .map((course) => {
+      const subject = inferSubject(`${course.slug} ${course.meta.title} ${course.meta.description}`)
+      return {
+        slug: course.slug,
+        title: course.meta.title,
+        description: course.meta.description,
+        chapterCount: course.chapters.length,
+        duration: course.meta.duration,
+        difficulty: course.meta.difficulty,
+        subject,
+        subjectLabel: SUBJECT_LABELS[subject],
+        hierarchy: course.meta.hierarchy,
+      }
+    })
+    .sort((a, b) => b.chapterCount - a.chapterCount)
+
+  const totalChapters = pathItems.reduce((sum, c) => sum + c.chapterCount, 0)
 
   return (
     <div className="w-full">
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
-        <div className="max-w-3xl">
-          <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Academy Learn</p>
-          <h1 className="mt-4 text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white">
-            Structured learning paths
-          </h1>
-          <p className="mt-4 text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-            Explore guided courses designed for focused progression. Track your chapters, move step by step, and keep momentum.
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+        <header className="max-w-3xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--primary)]">
+            Learning Paths
           </p>
-        </div>
+          <h1 className="mt-3 font-editorial text-4xl sm:text-5xl font-semibold tracking-tight text-[var(--foreground)]">
+            Structured curricula for real mastery
+          </h1>
+          <p className="mt-4 text-lg text-[var(--muted-foreground)] leading-relaxed">
+            {pathItems.length} guided paths spanning {totalChapters} chapters. Filter by technical track or difficulty, track chapter completion, and move step by step.
+          </p>
+        </header>
 
-        <div className="mt-10 space-y-10">
-          {Array.from(domains, ([domain, subdomains]) => (
-            <section key={domain}>
-              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Domain</p>
-              <h2 className="mt-1 text-2xl font-semibold">{domain}</h2>
-              {Array.from(subdomains, ([subdomain, subdomainCourses]) => (
-                <div key={subdomain} className="mt-5">
-                  <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Subdomain</p>
-                  <h3 className="mt-1 text-lg font-semibold">{subdomain}</h3>
-                  <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
-                    {subdomainCourses.map(course => (
-                      <CourseCard
-                        key={course.slug}
-                        slug={course.slug}
-                        title={course.meta.title}
-                        description={course.meta.description}
-                        chapterCount={course.chapters.length}
-                        duration={course.meta.duration}
-                        difficulty={course.meta.difficulty}
-                        hierarchy={course.meta.hierarchy}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </section>
-          ))}
-          {otherCourses.length > 0 && (
-            <section>
-              <h2 className="text-2xl font-semibold">Other courses</h2>
-              <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
-                {otherCourses.map(course => (
-                  <CourseCard
-                    key={course.slug}
-                    slug={course.slug}
-                    title={course.meta.title}
-                    description={course.meta.description}
-                    chapterCount={course.chapters.length}
-                    duration={course.meta.duration}
-                    difficulty={course.meta.difficulty}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
+        <PathsExplorer courses={pathItems} />
       </div>
     </div>
   )
