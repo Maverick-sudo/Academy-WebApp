@@ -2,10 +2,12 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
-import { ArrowLeft, Clock, Calendar, User } from 'lucide-react'
+import { ArrowLeft, Clock, Calendar, User, Layers } from 'lucide-react'
 import { getPublications, getPublicationBySlug, getRelatedEntries, SUBJECT_LABELS } from '@/lib/catalog'
 import { remarkPlugins, rehypePlugins } from '@/lib/markdown-plugins'
 import CodeBlock from '@/components/CodeBlock'
+import BookmarkButton from '@/components/BookmarkButton'
+import RecentlyViewedTracker from '@/components/RecentlyViewedTracker'
 
 interface PublicationPageProps {
   params: Promise<{ slug: string }>
@@ -35,17 +37,28 @@ export default async function PublicationDetailPage({ params }: PublicationPageP
   const pub = getPublicationBySlug(slug)
   if (!pub) notFound()
 
-  const related = await getRelatedEntries(`/publications/${slug}`, pub.subject, 3)
+  const href = `/publications/${slug}`
+  const related = await getRelatedEntries(href, pub.subject, 3)
+  const seriesItems = pub.series
+    ? getPublications()
+        .filter((item) => item.series === pub.series)
+        .reverse()
+    : []
 
   return (
     <article className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-      <Link
-        href="/publications"
-        className="inline-flex items-center gap-1.5 text-sm text-[var(--muted-foreground)] hover:text-[var(--primary)] transition-colors mb-8"
-      >
-        <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-        Back to Publications
-      </Link>
+      <RecentlyViewedTracker href={href} title={pub.title} kind="publication" subject={pub.subject} />
+
+      <div className="flex items-center justify-between gap-4 mb-8">
+        <Link
+          href="/publications"
+          className="inline-flex items-center gap-1.5 text-sm text-[var(--muted-foreground)] hover:text-[var(--primary)] transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          Back to Publications
+        </Link>
+        <BookmarkButton href={href} title={pub.title} kind="publication" subject={pub.subject} />
+      </div>
 
       <header className="pb-8 border-b border-[var(--border)]">
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-wider text-[var(--primary)]">
@@ -77,6 +90,36 @@ export default async function PublicationDetailPage({ params }: PublicationPageP
           </span>
         </div>
       </header>
+
+      {seriesItems.length > 1 && (
+        <aside
+          aria-label={`Series: ${pub.series}`}
+          className="mt-8 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5"
+        >
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--primary)] mb-3">
+            <Layers className="w-4 h-4" aria-hidden="true" />
+            <span>Series · {pub.series}</span>
+          </div>
+          <ol className="space-y-1.5 text-sm">
+            {seriesItems.map((item, idx) => (
+              <li key={item.slug}>
+                {item.slug === pub.slug ? (
+                  <span className="font-semibold text-[var(--foreground)]">
+                    {idx + 1}. {item.title} (reading now)
+                  </span>
+                ) : (
+                  <Link
+                    href={`/publications/${item.slug}`}
+                    className="text-[var(--muted-foreground)] hover:text-[var(--primary)] transition-colors"
+                  >
+                    {idx + 1}. {item.title}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ol>
+        </aside>
+      )}
 
       <div className="prose prose-lg dark:prose-invert mt-10 max-w-[70ch] leading-relaxed">
         <ReactMarkdown
