@@ -3,7 +3,11 @@ import { notFound } from 'next/navigation'
 import ChapterProgress from '@/components/learn/ChapterProgress'
 import PrevNextNav from '@/components/learn/PrevNextNav'
 import MDXClientWrapper from '@/components/learn/MDXClientWrapper'
+import BookmarkButton from '@/components/BookmarkButton'
+import RecentlyViewedTracker from '@/components/RecentlyViewedTracker'
+import PageFeedback from '@/components/PageFeedback'
 import { getChapterContent, getCourseChapters, getCourseMeta, getCourseSlugs } from '@/lib/learn'
+import { inferSubject } from '@/lib/catalog'
 
 export const revalidate = 3600
 export const dynamicParams = true
@@ -65,15 +69,32 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
   const next = currentIndex < chapters.length - 1 ? chapters[currentIndex + 1] : null
   const chapterTitle = chapterData.frontmatter?.title || chapters[currentIndex].title
 
+  const chapterHref = `/learn/${course}/${chapter}`
+  const chapterSubject = inferSubject(`${course} ${meta.title} ${chapterTitle}`)
+
   return (
     <article className="space-y-6">
+      <RecentlyViewedTracker
+        href={chapterHref}
+        title={chapterTitle}
+        kind="chapter"
+        subject={chapterSubject}
+      />
       <header className="space-y-4 pb-6 border-b border-[var(--border)]">
-        <ChapterProgress
-          courseSlug={course}
-          currentIndex={currentIndex + 1}
-          totalChapters={chapters.length}
-          readingTimeMinutes={chapterData.readingTimeMinutes}
-        />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <ChapterProgress
+            courseSlug={course}
+            currentIndex={currentIndex + 1}
+            totalChapters={chapters.length}
+            readingTimeMinutes={chapterData.readingTimeMinutes}
+          />
+          <BookmarkButton
+            href={chapterHref}
+            title={chapterTitle}
+            kind="chapter"
+            subject={chapterSubject}
+          />
+        </div>
         <h1 className="font-editorial text-3xl sm:text-4xl font-semibold tracking-tight leading-tight text-[var(--foreground)]">
           {chapterTitle}
         </h1>
@@ -87,6 +108,8 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
       <div className="prose prose-lg dark:prose-invert max-w-[70ch] leading-relaxed">
         <MDXClientWrapper course={course} chapter={chapter} />
       </div>
+
+      <PageFeedback pageTitle={`${meta.title} · ${chapterTitle}`} pagePath={chapterHref} />
 
       <PrevNextNav
         courseSlug={course}

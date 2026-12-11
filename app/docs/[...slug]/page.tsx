@@ -9,6 +9,9 @@ import { extractHeadings } from '@/lib/toc/extractHeadings'
 import Breadcrumb from '@/components/Breadcrumb'
 import PrevNextNav from '@/components/PrevNextNav'
 import EditOnGitHub from '@/components/EditOnGitHub'
+import BookmarkButton from '@/components/BookmarkButton'
+import RecentlyViewedTracker from '@/components/RecentlyViewedTracker'
+import PageFeedback from '@/components/PageFeedback'
 import Link from 'next/link'
 import {
   deriveDocTitle,
@@ -228,24 +231,38 @@ export default async function DocPage({ params }: DocPageProps) {
                 </div>
               }>
                 <div className="not-prose mb-8 pb-6 border-b border-[var(--border)]">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)] mb-3">
-                    <span className="rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] px-2.5 py-0.5 font-medium">
-                      {SUBJECT_LABELS[subject]}
-                    </span>
-                    {doc.meta.difficulty && (
-                      <span className="rounded-full border border-[var(--border)] px-2.5 py-0.5">
-                        {String(doc.meta.difficulty)}
+                  <RecentlyViewedTracker
+                    href={`/docs/${normalizedSlug.join('/')}`}
+                    title={displayTitle}
+                    kind={repoRoot === 'study-notes' ? 'doc' : 'project'}
+                    subject={subject}
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
+                      <span className="rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] px-2.5 py-0.5 font-medium">
+                        {SUBJECT_LABELS[subject]}
                       </span>
-                    )}
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                      {readingMinutes} min read
-                    </span>
-                    {doc.meta.status && (
-                      <span className="rounded-full border border-[var(--border)] px-2.5 py-0.5 uppercase tracking-wide text-[10px] font-semibold">
-                        {doc.meta.status}
+                      {doc.meta.difficulty && (
+                        <span className="rounded-full border border-[var(--border)] px-2.5 py-0.5">
+                          {String(doc.meta.difficulty)}
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                        {readingMinutes} min read
                       </span>
-                    )}
+                      {doc.meta.status && (
+                        <span className="rounded-full border border-[var(--border)] px-2.5 py-0.5 uppercase tracking-wide text-[10px] font-semibold">
+                          {doc.meta.status}
+                        </span>
+                      )}
+                    </div>
+                    <BookmarkButton
+                      href={`/docs/${normalizedSlug.join('/')}`}
+                      title={displayTitle}
+                      kind={repoRoot === 'study-notes' ? 'doc' : 'project'}
+                      subject={subject}
+                    />
                   </div>
                   <h1 className="font-editorial text-3xl sm:text-4xl font-semibold leading-tight break-words text-[var(--foreground)]">
                     {displayTitle}
@@ -400,7 +417,14 @@ export default async function DocPage({ params }: DocPageProps) {
             </a>
           </div>
         )}
-        <div className="mt-8 pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-4">
+        <div className="mt-8">
+          <PageFeedback
+            pageTitle={displayTitle}
+            pagePath={`/docs/${normalizedSlug.join('/')}`}
+          />
+        </div>
+
+        <div className="mt-6 pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-4">
           <EditOnGitHub githubUrl={githubUrl} />
           <a
             href={feedbackUrl}
