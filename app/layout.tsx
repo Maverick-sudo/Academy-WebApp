@@ -1,6 +1,5 @@
 import './globals.css'
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import { getSidebarStructure } from '@/lib/sidebar'
 import LayoutClient from '@/components/LayoutClient'
@@ -11,15 +10,24 @@ import ReadingProgress from '@/components/ReadingProgress'
 import KeyboardShortcuts from '@/components/KeyboardShortcuts'
 import BackToTop from '@/components/BackToTop'
 
-const inter = Inter({ subsets: ['latin'] })
-
-// Route segment config
 export const dynamicParams = false
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: 'Academy Documentation Hub',
-  description: 'Technical documentation for cybersecurity, networking, and development projects',
+  metadataBase: new URL('https://mav-dev-docs.vercel.app'),
+  title: {
+    default: 'Academy — Technical Knowledge Library, Publications & Labs',
+    template: '%s · Academy',
+  },
+  description:
+    'A technical learning studio for networking (CCNA/CCNP), cybersecurity, cloud infrastructure, systems, AI, and engineering practice.',
+  openGraph: {
+    type: 'website',
+    siteName: 'Academy',
+    title: 'Academy — Technical Knowledge Library, Publications & Labs',
+    description:
+      'Read structured documentation, follow guided learning paths, and practice with real-world engineering scenarios.',
+  },
   icons: {
     icon: [
       { url: '/favicon-16x16.svg', sizes: '16x16', type: 'image/svg+xml' },
@@ -29,22 +37,39 @@ export const metadata: Metadata = {
     apple: [
       { url: '/apple-touch-icon.svg', sizes: '180x180', type: 'image/svg+xml' },
     ],
-    // Use the SVG shortcut to avoid serving a malformed or missing /favicon.ico
     shortcut: ['/favicon-32x32.svg'],
   },
 }
+
+const themeInitScript = `
+(function() {
+  try {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.classList.toggle('dark', dark);
+  } catch (e) {}
+})();
+`
 
 export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  // Fetch sidebar data server-side
   const sidebarData = await getSidebarStructure()
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={inter.className}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--accent-ink)]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[var(--primary)] focus:text-[var(--primary-foreground)] focus:font-medium focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <WebVitalsReporter />
         <ClientProviders />
         <ReadingProgress />

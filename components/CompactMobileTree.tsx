@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { Link2 } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import type { SidebarItem } from '@/lib/sidebar'
 
 interface CompactMobileTreeProps {
@@ -14,20 +14,10 @@ interface CompactMobileTreeProps {
 
 export default function CompactMobileTree({ open, onClose, data }: CompactMobileTreeProps) {
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set())
-  const pathname = usePathname()
+  const pathname = usePathname() || '/'
 
-  const expandableIds = useMemo(() => {
-    const ids: string[] = []
-    const walk = (items: SidebarItem[]) => {
-      items.forEach(item => {
-        if (item.items && item.items.length > 0) {
-          ids.push(item.id)
-          walk(item.items)
-        }
-      })
-    }
-    walk(data)
-    return ids
+  const topLevelExpandableIds = useMemo(() => {
+    return data.filter((item) => item.items && item.items.length > 0).map((item) => item.id)
   }, [data])
 
   useEffect(() => {
@@ -35,28 +25,24 @@ export default function CompactMobileTree({ open, onClose, data }: CompactMobile
       setExpandedSections(new Set())
       return
     }
-
-    setExpandedSections(new Set(expandableIds))
-  }, [open, expandableIds])
+    setExpandedSections(new Set(topLevelExpandableIds.slice(0, 1)))
+  }, [open, topLevelExpandableIds])
 
   const toggleSection = (id: string) => {
-    setExpandedSections(prev => {
+    setExpandedSections((prev) => {
       const next = new Set(prev)
-      if (next.has(id)) {
-        next.delete(id)
-      } else {
-        next.add(id)
-      }
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
       return next
     })
   }
 
   const renderItems = (items: SidebarItem[], depth = 0) => (
-    <ul className={`space-y-1${depth > 0 ? ' pl-3' : ''}`}>
-      {items.map(item => {
+    <ul className={`space-y-1${depth > 0 ? ' pl-3 border-l border-[var(--border)] ml-2' : ''}`}>
+      {items.map((item) => {
         const hasChildren = Boolean(item.items && item.items.length > 0)
         const isOpen = expandedSections.has(item.id)
-        const isActive = Boolean(item.href && (pathname === item.href || pathname.startsWith(`${item.href}/`)))
+        const isActive = Boolean(item.href && pathname === item.href)
 
         if (hasChildren) {
           return (
@@ -64,26 +50,17 @@ export default function CompactMobileTree({ open, onClose, data }: CompactMobile
               <button
                 type="button"
                 onClick={() => toggleSection(item.id)}
-                className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm font-semibold hover:bg-slate-100 dark:hover:bg-[var(--sidebar-accent)]"
+                className="flex w-full min-h-[44px] items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium text-[var(--foreground)] hover:bg-[var(--muted)] transition-colors"
+                aria-expanded={isOpen}
                 aria-controls={`mobile-section-${item.id}`}
               >
-                <span>{item.label}</span>
-                <svg
-                  className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-90' : ''}`}
-                  viewBox="0 0 20 20"
-                  fill="none"
+                <span className="truncate">{item.label}</span>
+                <ChevronRight
+                  className={`h-4 w-4 shrink-0 text-[var(--muted-foreground)] transition-transform ${isOpen ? 'rotate-90' : ''}`}
                   aria-hidden="true"
-                >
-                  <path
-                    d="M7 5l5 5-5 5"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                />
               </button>
-              <div id={`mobile-section-${item.id}`} className={`${isOpen ? 'block' : 'hidden'} mt-1`}>
+              <div id={`mobile-section-${item.id}`} className={isOpen ? 'block mt-1' : 'hidden'}>
                 {renderItems(item.items || [], depth + 1)}
               </div>
             </li>
@@ -93,31 +70,26 @@ export default function CompactMobileTree({ open, onClose, data }: CompactMobile
         if (item.href) {
           return (
             <li key={item.id}>
-              <div
-                className={`flex items-center justify-between rounded-md px-2 py-1 text-sm transition-colors ${
+              <Link
+                href={item.href}
+                onClick={onClose}
+                prefetch={depth > 0 ? false : undefined}
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm transition-colors ${
                   isActive
-                    ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-medium'
-                    : 'hover:bg-slate-100 dark:hover:bg-[var(--sidebar-accent)] text-slate-700 dark:text-[var(--sidebar-foreground)]'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] font-medium'
+                    : 'text-[var(--foreground)] hover:bg-[var(--muted)]'
                 }`}
               >
-                <span>{item.label}</span>
-                <Link
-                  href={item.href}
-                  onClick={onClose}
-                  prefetch={depth > 0 ? false : undefined}
-                  aria-label={`Open ${item.label}`}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-blue-600 hover:border-blue-500 dark:text-slate-400 dark:hover:text-blue-400"
-                >
-                  <Link2 className="h-3.5 w-3.5" />
-                </Link>
-              </div>
+                <span className="truncate">{item.label}</span>
+              </Link>
             </li>
           )
         }
 
         return (
           <li key={item.id}>
-            <span className="block px-2 py-1 text-sm text-slate-500">
+            <span className="block px-3 py-2 text-sm text-[var(--muted-foreground)]">
               {item.label}
             </span>
           </li>
@@ -127,11 +99,7 @@ export default function CompactMobileTree({ open, onClose, data }: CompactMobile
   )
 
   return (
-    <nav
-      role="navigation"
-      aria-label="Mobile documentation navigation"
-      className="space-y-2"
-    >
+    <nav aria-label="Mobile documentation navigation" className="space-y-2">
       {renderItems(data, 0)}
     </nav>
   )
