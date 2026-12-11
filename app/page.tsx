@@ -16,6 +16,7 @@ import {
   Clock,
 } from 'lucide-react'
 import HeroSearchTrigger from '@/components/HeroSearchTrigger'
+import ContinueReadingStrip from '@/components/ContinueReadingStrip'
 import { getCatalog, getCatalogStats, SUBJECT_LABELS, type CatalogSubject } from '@/lib/catalog'
 import { getAllCourses } from '@/lib/learn'
 import { pluralize } from '@/lib/title'
@@ -133,6 +134,8 @@ export default async function HomePage() {
       </section>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 space-y-20">
+        <ContinueReadingStrip />
+
         {/* Three Connected Pillars */}
         <section aria-labelledby="pillars-heading">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
