@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { BookOpen } from 'lucide-react'
+import { pluralize } from '@/lib/title'
 
 interface CourseCardProps {
   slug: string
@@ -34,7 +35,9 @@ export default function CourseCard({
             <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
               {title}
             </h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400">{chapterCount} chapters</p>
+            <p className="text-sm text-[var(--muted-foreground)]">
+              {pluralize(chapterCount, 'chapter')}
+            </p>
           </div>
         </div>
         {difficulty && (

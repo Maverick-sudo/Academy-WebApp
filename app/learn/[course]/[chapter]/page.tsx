@@ -67,14 +67,24 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
 
   return (
     <article className="space-y-6">
-      <ChapterProgress
-        courseSlug={course}
-        currentIndex={currentIndex + 1}
-        totalChapters={chapters.length}
-        readingTimeMinutes={chapterData.readingTimeMinutes}
-      />
+      <header className="space-y-4 pb-6 border-b border-[var(--border)]">
+        <ChapterProgress
+          courseSlug={course}
+          currentIndex={currentIndex + 1}
+          totalChapters={chapters.length}
+          readingTimeMinutes={chapterData.readingTimeMinutes}
+        />
+        <h1 className="font-editorial text-3xl sm:text-4xl font-semibold tracking-tight leading-tight text-[var(--foreground)]">
+          {chapterTitle}
+        </h1>
+        {chapterData.frontmatter?.description && (
+          <p className="text-base sm:text-lg text-[var(--muted-foreground)] leading-relaxed">
+            {chapterData.frontmatter.description}
+          </p>
+        )}
+      </header>
 
-      <div className="prose prose-lg dark:prose-invert max-w-none leading-relaxed">
+      <div className="prose prose-lg dark:prose-invert max-w-[70ch] leading-relaxed">
         <MDXClientWrapper course={course} chapter={chapter} />
       </div>
 

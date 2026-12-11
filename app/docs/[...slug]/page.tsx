@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import path from 'path'
 import { getDocBySlug, getDocsInDirectory, getAdjacentDocs, getGitHubUrl, getAllStaticPaths } from '@/lib/content'
@@ -9,9 +10,15 @@ import Breadcrumb from '@/components/Breadcrumb'
 import PrevNextNav from '@/components/PrevNextNav'
 import EditOnGitHub from '@/components/EditOnGitHub'
 import Link from 'next/link'
-import { formatDisplayTitle } from '@/lib/title'
+import {
+  deriveDocTitle,
+  estimateReadingMinutes,
+  formatDisplayTitle,
+  stripMarkdownToPlainText,
+} from '@/lib/title'
+import { getRelatedEntries, inferSubject, SUBJECT_LABELS } from '@/lib/catalog'
 import Mermaid from '@/components/Mermaid'
-import { Link2 } from 'lucide-react'
+import { Clock, Link2, MessageSquareWarning } from 'lucide-react'
 import { MarkdownErrorBoundary } from '@/components/MarkdownErrorBoundary'
 import ReactMarkdown from 'react-markdown'
 import CodeBlock from '@/components/CodeBlock'
@@ -22,8 +29,7 @@ interface DocPageProps {
   }>
 }
 
-export default async function DocPage({ params }: DocPageProps) {
-  const resolvedParams = await params
+function normalizeSlugParams(rawSlug: string[]): string[] {
   const decodeSegment = (segment: string) => {
     try {
       return decodeURIComponent(segment)
@@ -31,10 +37,51 @@ export default async function DocPage({ params }: DocPageProps) {
       return segment
     }
   }
-  const normalizedSlug = resolvedParams.slug.map(segment => decodeSegment(segment).replace(/\.mdx?$/i, ''))
-  const repoSegment = normalizedSlug[0]?.toLowerCase()
-  if (repoSegment === 'ccna-labs') normalizedSlug[0] = 'CCNA-Labs'
-  if (repoSegment === 'python-projects') normalizedSlug[0] = 'Python-Projects'
+  const normalized = rawSlug.map((segment) => decodeSegment(segment).replace(/\.mdx?$/i, ''))
+  const repoSegment = normalized[0]?.toLowerCase()
+  if (repoSegment === 'ccna-labs') normalized[0] = 'CCNA-Labs'
+  if (repoSegment === 'python-projects') normalized[0] = 'Python-Projects'
+  return normalized
+}
+
+export async function generateMetadata({ params }: DocPageProps): Promise<Metadata> {
+  const resolvedParams = await params
+  const normalizedSlug = normalizeSlugParams(resolvedParams.slug)
+  const doc = getDocBySlug(normalizedSlug)
+
+  if (!doc) {
+    const docsInDir = getDocsInDirectory(normalizedSlug)
+    if (docsInDir.length > 0) {
+      const dirTitle = formatDisplayTitle(normalizedSlug[normalizedSlug.length - 1] || 'Documentation')
+      return {
+        title: dirTitle,
+        description: `Browse ${dirTitle} documentation and guides on Academy.`,
+      }
+    }
+    return { title: 'Documentation' }
+  }
+
+  const fallback = normalizedSlug[normalizedSlug.length - 1] || 'Documentation'
+  const displayTitle = deriveDocTitle(doc.meta.title, doc.content, fallback)
+  const plain = stripMarkdownToPlainText(doc.content)
+  const description =
+    (typeof doc.meta.description === 'string' && doc.meta.description.trim()) ||
+    (plain ? plain.slice(0, 160) : `Technical documentation for ${displayTitle}.`)
+
+  return {
+    title: displayTitle,
+    description,
+    openGraph: {
+      type: 'article',
+      title: displayTitle,
+      description,
+    },
+  }
+}
+
+export default async function DocPage({ params }: DocPageProps) {
+  const resolvedParams = await params
+  const normalizedSlug = normalizeSlugParams(resolvedParams.slug)
   const repoRoot = normalizedSlug[0] ? String(normalizedSlug[0]).toLowerCase() : ''
   const isAutomation = repoRoot === 'automation'
   const isCcnaLabs = repoRoot === 'ccna-labs' || repoRoot === 'ccna-lab'
@@ -130,10 +177,14 @@ export default async function DocPage({ params }: DocPageProps) {
     notFound()
   }
 
-  const title = doc.meta.title || normalizedSlug[normalizedSlug.length - 1]
-  const displayTitle = formatDisplayTitle(title)
+  const fallbackName = normalizedSlug[normalizedSlug.length - 1] || 'Documentation'
+  const displayTitle = deriveDocTitle(doc.meta.title, doc.content, fallbackName)
+  const readingMinutes = estimateReadingMinutes(doc.content)
+  const subject = inferSubject(`${normalizedSlug.join('/')} ${displayTitle}`)
   const adjacentDocs = getAdjacentDocs(normalizedSlug)
   const githubUrl = getGitHubUrl(normalizedSlug)
+  const relatedEntries = await getRelatedEntries(`/docs/${normalizedSlug.join('/')}`, subject, 3)
+  const feedbackUrl = `https://github.com/Maverick-sudo/Academy-WebApp/issues/new?title=${encodeURIComponent(`Docs feedback: ${displayTitle}`)}&body=${encodeURIComponent(`Page: /docs/${normalizedSlug.join('/')}\n\nWhat was unclear or incorrect?\n`)}`
 
   // Extract TOC headings server-side
   const tocHeadings = extractHeadings(doc.content)
@@ -176,25 +227,33 @@ export default async function DocPage({ params }: DocPageProps) {
                   <div className="h-6 bg-slate-200 dark:bg-slate-800 rounded w-5/6" />
                 </div>
               }>
-                <div className="not-prose mb-8">
-                  <h1 className="text-4xl font-bold leading-tight break-words bg-gradient-to-r from-blue-600 to-slate-600 dark:from-blue-400 dark:to-slate-300 bg-clip-text text-transparent">
+                <div className="not-prose mb-8 pb-6 border-b border-[var(--border)]">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)] mb-3">
+                    <span className="rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] px-2.5 py-0.5 font-medium">
+                      {SUBJECT_LABELS[subject]}
+                    </span>
+                    {doc.meta.difficulty && (
+                      <span className="rounded-full border border-[var(--border)] px-2.5 py-0.5">
+                        {String(doc.meta.difficulty)}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                      {readingMinutes} min read
+                    </span>
+                    {doc.meta.status && (
+                      <span className="rounded-full border border-[var(--border)] px-2.5 py-0.5 uppercase tracking-wide text-[10px] font-semibold">
+                        {doc.meta.status}
+                      </span>
+                    )}
+                  </div>
+                  <h1 className="font-editorial text-3xl sm:text-4xl font-semibold leading-tight break-words text-[var(--foreground)]">
                     {displayTitle}
                   </h1>
                   {doc.meta.description && (
-                    <p className="mt-3 text-xl text-slate-600 dark:text-slate-400">
+                    <p className="mt-3 text-lg text-[var(--muted-foreground)] leading-relaxed">
                       {doc.meta.description}
                     </p>
-                  )}
-                  {doc.meta.status && (
-                    <div className="mt-4">
-                      <span className={`inline-block px-3 py-1 text-sm rounded ${
-                        doc.meta.status === 'draft' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400' :
-                        doc.meta.status === 'updated' ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400' :
-                        'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400'
-                      }`}>
-                        {doc.meta.status.toUpperCase()}
-                      </span>
-                    </div>
                   )}
                 </div>
               </Suspense>
@@ -287,6 +346,11 @@ export default async function DocPage({ params }: DocPageProps) {
 
                 const cleanHref = resolveInternalHref(href)
 
+                // Never emit links to hidden/archived paths (e.g. .archive)
+                if (cleanHref.includes('/.archive')) {
+                  return textNode
+                }
+
                 return (
                   <span className="inline-flex items-center">
                     {textNode}
@@ -336,7 +400,43 @@ export default async function DocPage({ params }: DocPageProps) {
             </a>
           </div>
         )}
-        <EditOnGitHub githubUrl={githubUrl} />
+        <div className="mt-8 pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-4">
+          <EditOnGitHub githubUrl={githubUrl} />
+          <a
+            href={feedbackUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm text-[var(--muted-foreground)] hover:text-[var(--primary)] transition-colors"
+          >
+            <MessageSquareWarning className="w-4 h-4" aria-hidden="true" />
+            Report an issue on this page
+          </a>
+        </div>
+
+        {relatedEntries.length > 0 && (
+          <section className="mt-10 pt-8 border-t border-[var(--border)]">
+            <h2 className="text-lg font-semibold text-[var(--foreground)] mb-4">
+              Related across Academy
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {relatedEntries.map((item) => (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 hover:border-[var(--primary)] transition-colors"
+                >
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--primary)]">
+                    {item.kind}
+                  </div>
+                  <div className="mt-1 text-sm font-semibold text-[var(--foreground)] line-clamp-2">
+                    {item.title}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         <PrevNextNav prev={adjacentDocs.prev} next={adjacentDocs.next} />
       </div>
       

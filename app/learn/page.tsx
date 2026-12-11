@@ -1,5 +1,12 @@
+import type { Metadata } from 'next'
 import CourseCard from '@/components/learn/CourseCard'
 import { getAllCourses } from '@/lib/learn'
+
+export const metadata: Metadata = {
+  title: 'Learning Paths',
+  description:
+    'Structured technical learning paths across networking, cybersecurity, cloud, AI/LLMs, programming, and systems.',
+}
 
 export const revalidate = 3600
 

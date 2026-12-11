@@ -1,9 +1,14 @@
 import Link from 'next/link'
 import Callout from '@/components/learn/Callout'
+import CodeBlock from '@/components/CodeBlock'
+import ImageZoom from '@/components/ImageZoom'
+import { Prerequisites, Checkpoint } from '@/components/learn/TutorialBlocks'
 import { isValidElement, type ComponentProps } from 'react'
 import MermaidDynamic from '@/components/MermaidDynamic'
 
 export const mdxComponents = {
+  // Suppress duplicate H1 inside chapter MDX so the page header provides the single canonical H1
+  h1: () => null,
   a({ href, children, ...props }: ComponentProps<'a'>) {
     if (!href) {
       return <a {...props}>{children}</a>
@@ -23,28 +28,27 @@ export const mdxComponents = {
       </Link>
     )
   },
-  pre({ children, ...props }: ComponentProps<'pre'>) {
+  img({ src, alt }: ComponentProps<'img'>) {
+    if (!src || typeof src !== 'string') return null
+    return <ImageZoom src={src} alt={alt || 'Diagram'} />
+  },
+  pre({ children }: ComponentProps<'pre'>) {
     if (isValidElement<{ className?: string; children?: React.ReactNode }>(children)) {
       const { className, children: code } = children.props
       if (className?.split(' ').includes('language-mermaid') && typeof code === 'string') {
         return <MermaidDynamic code={code} />
       }
     }
-    return (
-      <pre
-        className="rounded-xl bg-slate-950 text-slate-50 overflow-x-auto p-4 text-sm border border-slate-800"
-        {...props}
-      >
-        {children}
-      </pre>
-    )
+    return <CodeBlock>{children}</CodeBlock>
   },
-  code({ children, ...props }: ComponentProps<'code'>) {
+  code({ children, className, ...props }: ComponentProps<'code'>) {
     return (
-      <code className="rounded bg-slate-900/80 px-1.5 py-0.5 text-slate-100" {...props}>
+      <code className={className} {...props}>
         {children}
       </code>
     )
   },
   Callout,
+  Prerequisites,
+  Checkpoint,
 }
