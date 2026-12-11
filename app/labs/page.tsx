@@ -76,8 +76,17 @@ export default function LabsPage() {
               Hands-on technical labs
             </h1>
             <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
-              Practical environments spanning Linux administration, cybersecurity, network topologies, and packet inspection. Downloadable Packet Tracer and Ansible labs are available now; live browser execution is being engineered as a separate isolated service.
+              Practical environments spanning Linux administration, cybersecurity, network topologies, and packet inspection. Try the interactive Stage 3 Network Topology &amp; Terminal Studio right now, or download Packet Tracer and Ansible labs.
             </p>
+            <div className="pt-2">
+              <Link
+                href="/labs/studio"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-emerald-500 text-slate-950 font-semibold text-sm hover:bg-emerald-400 transition-colors"
+              >
+                Launch Interactive Lab Studio
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
           <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -149,6 +158,14 @@ export default function LabsPage() {
                     className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary)] hover:underline"
                   >
                     Open lab guide &amp; files
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                ) : lab.status === 'Prototype' ? (
+                  <Link
+                    href="/labs/studio"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 dark:text-emerald-400 hover:underline"
+                  >
+                    Launch interactive prototype
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                 ) : (
