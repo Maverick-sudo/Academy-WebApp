@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import PathsExplorer from '@/components/learn/PathsExplorer'
+import LearningProgressOverview from '@/components/learn/LearningProgressOverview'
 import { getAllCourses } from '@/lib/learn'
 import { inferSubject, SUBJECT_LABELS } from '@/lib/catalog'
 
@@ -47,6 +48,11 @@ export default async function LearnPage() {
             {pathItems.length} guided paths spanning {totalChapters} chapters. Filter by technical track or difficulty, track chapter completion, and move step by step.
           </p>
         </header>
+
+        <LearningProgressOverview
+          totalCourses={pathItems.length}
+          totalChapters={totalChapters}
+        />
 
         <PathsExplorer courses={pathItems} />
       </div>
