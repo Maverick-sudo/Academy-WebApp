@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { mdxComponents } from '@/components/learn/mdx-components'
+import ImageZoom from '@/components/ImageZoom'
 import { getCourseMeta, getCourseSlugs, getPublicationContent } from '@/lib/learn'
 
 interface PublicationPageProps {
@@ -50,7 +51,26 @@ export default async function PublicationPage({ params }: PublicationPageProps) 
         Source publication. Illustration placeholders and evidence labels are preserved as supplied.
       </p>
       <div className="prose prose-lg max-w-none break-words leading-relaxed dark:prose-invert">
-        <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ pre: mdxComponents.pre }}>{source.content}</ReactMarkdown>
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
+          components={{
+            pre: mdxComponents.pre,
+            img({ src, alt }) {
+              if (!src || typeof src !== 'string') return null
+              const resolvedSrc =
+                src.startsWith('http://') || src.startsWith('https://') || src.startsWith('/')
+                  ? src
+                  : `/${course}/images/${src.replace(/^\.\//, '')}`
+              return (
+                <span className="block my-6 rounded-xl border border-[var(--border)] bg-white dark:bg-slate-900 p-2">
+                  <ImageZoom src={resolvedSrc} alt={alt || 'Publication figure'} />
+                </span>
+              )
+            },
+          }}
+        >
+          {source.content}
+        </ReactMarkdown>
       </div>
     </article>
   )
