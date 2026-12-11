@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import matter from 'gray-matter'
+import { deriveDocTitle, formatDisplayTitle } from './title'
 
 const contentDir = path.join(process.cwd(), 'content')
 const EXCLUDED_DIRS = new Set([
@@ -195,6 +196,11 @@ export function buildFileTree(dir: string, relativePath: string = ''): FileTreeN
 }
 
 export function getDocBySlug(slug: string[]): Doc | null {
+  // Reject hidden/archived segments (e.g. .archive) and excluded directories
+  if (slug.some(segment => !segment || shouldSkipDir(segment))) {
+    return null
+  }
+
   const cacheKey = slug.join('/')
   
   // Check cache first
@@ -325,6 +331,10 @@ export function getAllStaticPaths(): string[][] {
   return paths
 }
 export function getDocsInDirectory(slug: string[]): Doc[] {
+  if (slug.some(segment => !segment || shouldSkipDir(segment))) {
+    return []
+  }
+
   const dirPath = path.join(contentDir, ...slug)
   const cacheKey = slug.join('/')
 
@@ -416,7 +426,11 @@ export function getAllDocsForSearch(): Array<{
     allDocs.push(
       ...docs.map(doc => ({
         slug: doc.slug,
-        title: doc.meta.title || doc.slug[doc.slug.length - 1],
+        title: deriveDocTitle(
+          doc.meta.title,
+          doc.content,
+          doc.slug[doc.slug.length - 1] || repo
+        ),
         description: doc.meta.description,
         content: doc.content,
       }))

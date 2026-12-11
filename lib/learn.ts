@@ -3,6 +3,7 @@ import path from 'path'
 import matter from 'gray-matter'
 import { cache } from 'react'
 import type { ComponentType } from 'react'
+import { deriveDocTitle, estimateReadingMinutes, formatDisplayTitle } from './title'
 
 const learnContentDir = path.join(process.cwd(), 'content', 'learn')
 
@@ -66,17 +67,11 @@ function getNumericPrefix(value: string) {
 }
 
 export function formatChapterTitle(value: string) {
-  return value
-    .replace(/^\d+[-_\s]*/i, '')
-    .replace(/_/g, ' ')
-    .replace(/-/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
+  return formatDisplayTitle(value)
 }
 
 export function estimateReadingTimeMinutes(content: string) {
-  const words = content.trim().split(/\s+/).filter(Boolean).length
-  return Math.max(1, Math.round(words / 200))
+  return estimateReadingMinutes(content)
 }
 
 export const getCourseSlugs = cache((): string[] => {
@@ -149,7 +144,7 @@ export const getCourseChapters = cache(async (course: string): Promise<LearnChap
   for (const slug of chapterSlugs) {
     const chapterData = readChapterFile(course, slug)
     if (!chapterData) continue
-    const title = (chapterData.data?.title as string) || formatChapterTitle(slug)
+    const title = deriveDocTitle(chapterData.data?.title as string | undefined, chapterData.content, slug)
     const order = getNumericPrefix(slug)
     const readingTimeMinutes = estimateReadingTimeMinutes(chapterData.content)
 

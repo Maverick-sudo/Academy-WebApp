@@ -1,6 +1,19 @@
 import { cache } from 'react'
 import { buildFileTree, FileTreeNode } from './content'
+import { formatDisplayTitle } from './title'
 import path from 'path'
+
+export type SidebarIconName =
+  | 'compass'
+  | 'book-open'
+  | 'graduation-cap'
+  | 'newspaper'
+  | 'flask'
+  | 'terminal'
+  | 'network'
+  | 'code'
+  | 'folder'
+  | 'file-text'
 
 export interface SidebarItem {
   id: string
@@ -9,53 +22,60 @@ export interface SidebarItem {
   type: 'file' | 'directory'
   items?: SidebarItem[]
   status?: 'draft' | 'updated' | 'complete'
-  icon?: string
+  icon?: SidebarIconName
 }
 
 const contentDir = path.join(process.cwd(), 'content')
 
-// Repository configuration
-const repositories = [
+const repositories: Array<{
+  id: string
+  label: string
+  path: string
+  icon: SidebarIconName
+}> = [
   {
     id: 'study-notes',
     label: 'Study Notes',
     path: 'study-notes',
-    icon: '📚',
+    icon: 'book-open',
   },
   {
     id: 'automation',
     label: 'Automation',
     path: 'automation',
-    icon: '🤖',
+    icon: 'terminal',
   },
   {
     id: 'ccna-labs',
     label: 'CCNA Labs',
     path: 'CCNA-Labs',
-    icon: '🌐',
+    icon: 'network',
   },
   {
     id: 'python-projects',
     label: 'Python Projects',
     path: 'Python-Projects',
-    icon: '🐍',
+    icon: 'code',
   },
 ]
 
-/**
- * Convert FileTreeNode to SidebarItem
- */
 function treeNodeToSidebarItem(node: FileTreeNode, repoPath: string): SidebarItem {
   const normalizedRepoPath = repoPath.replace(/\/$/, '')
   const cleanNodePath = node.path.replace(/^\//, '')
   const fullPath = [normalizedRepoPath, cleanNodePath].filter(Boolean).join('/')
-  const href = node.type === 'file'
-    ? `/docs/${fullPath.replace(/\/?README$/i, '')}`
-    : undefined
+  const href =
+    node.type === 'file'
+      ? `/docs/${fullPath.replace(/\/?README$/i, '')}`
+      : undefined
+
+  const label =
+    node.type === 'file' && node.meta?.title && !/^readme$/i.test(node.meta.title.trim())
+      ? node.meta.title.trim()
+      : formatDisplayTitle(node.name)
 
   return {
     id: fullPath,
-    label: formatLabel(node.name),
+    label,
     href,
     type: node.type,
     status: node.meta?.status,
@@ -63,45 +83,42 @@ function treeNodeToSidebarItem(node: FileTreeNode, repoPath: string): SidebarIte
   }
 }
 
-/**
- * Format label from filename/foldername
- */
-function formatLabel(name: string): string {
-  return name
-    .replace(/README/i, 'Overview')
-    .replace(/[-_]/g, ' ')
-    .replace(/([A-Z])/g, ' $1')
-    .trim()
-    .split(' ')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(' ')
-}
-
-/**
- * Generate dynamic sidebar structure from file system
- */
 export async function generateSidebarStructure(): Promise<SidebarItem[]> {
   const sidebar: SidebarItem[] = [
     {
-      id: 'home',
-      label: 'Home',
+      id: 'explore',
+      label: 'Explore',
       href: '/',
       type: 'file',
-      icon: '🏠',
+      icon: 'compass',
     },
     {
       id: 'docs-home',
-      label: 'Docs',
+      label: 'Documentation',
       href: '/docs/study-notes',
       type: 'file',
-      icon: '📘',
+      icon: 'book-open',
+    },
+    {
+      id: 'publications',
+      label: 'Publications',
+      href: '/publications',
+      type: 'file',
+      icon: 'newspaper',
     },
     {
       id: 'learn',
-      label: 'Learn',
+      label: 'Paths',
       href: '/learn',
       type: 'file',
-      icon: '🎓',
+      icon: 'graduation-cap',
+    },
+    {
+      id: 'labs',
+      label: 'Labs',
+      href: '/labs',
+      type: 'file',
+      icon: 'flask',
     },
   ]
 
