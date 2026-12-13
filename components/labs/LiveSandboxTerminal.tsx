@@ -10,8 +10,13 @@ import {
   Terminal,
   ShieldCheck,
   WifiOff,
+  Network,
 } from 'lucide-react'
 import TerminalPrototype from './TerminalPrototype'
+import TopologyNodeBar, {
+  type SessionLinkView,
+  type SessionNodeView,
+} from './TopologyNodeBar'
 import { markLabCheckpoint } from '@/lib/labProgress'
 
 interface RemoteScenario {
@@ -20,25 +25,32 @@ interface RemoteScenario {
   description: string
   difficulty: string
   estimatedMinutes: number
+  mode?: 'single' | 'topology'
+  nodeCount?: number
 }
 
 interface ActiveSession {
   sessionId: string
   scenarioId: string
+  mode: 'single' | 'topology'
   token: string
   expiresAt: number
   wsPath: string
+  nodes: SessionNodeView[]
+  links: SessionLinkView[]
 }
 
 interface CheckpointResult {
   id: string
   title: string
+  node?: string
   passed: boolean
   output: string
 }
 
 const ENGINE_URL = (process.env.NEXT_PUBLIC_LAB_ENGINE_URL || '').replace(/\/$/, '')
 const DISCOVERY_TIMEOUT_MS = 5000
+const WS_PATH_RE = /^\/v1\/sessions\/[a-f0-9]+\/(terminal|nodes\/[a-z0-9_-]+\/terminal)$/i
 
 function stripAnsi(text: string): string {
   return text.replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '')
@@ -61,10 +73,12 @@ export default function LiveSandboxTerminal() {
   const [scenarios, setScenarios] = useState<RemoteScenario[]>([])
   const [selectedScenario, setSelectedScenario] = useState('linux-networking-basics')
   const [session, setSession] = useState<ActiveSession | null>(null)
+  const [activeNodeId, setActiveNodeId] = useState<string>('main')
   const [wsState, setWsState] = useState<'idle' | 'connecting' | 'open' | 'closed'>('idle')
+  const [switchingNode, setSwitchingNode] = useState(false)
   const [booting, setBooting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [output, setOutput] = useState('')
+  const [nodeOutputs, setNodeOutputs] = useState<Record<string, string>>({})
   const [cmdInput, setCmdInput] = useState('')
   const [remainingSec, setRemainingSec] = useState<number>(0)
   const [checkpoints, setCheckpoints] = useState<CheckpointResult[] | null>(null)
@@ -72,7 +86,31 @@ export default function LiveSandboxTerminal() {
 
   const wsRef = useRef<WebSocket | null>(null)
   const intentionalCloseRef = useRef(false)
+  const connectGenRef = useRef(0)
+  const switchTimerRef = useRef<number | null>(null)
+  const mountedRef = useRef(true)
   const outputRef = useRef<HTMLPreElement>(null)
+
+  const currentOutput = nodeOutputs[activeNodeId] || ''
+
+  const cancelPendingSwitch = () => {
+    connectGenRef.current += 1
+    if (switchTimerRef.current !== null) {
+      window.clearTimeout(switchTimerRef.current)
+      switchTimerRef.current = null
+    }
+  }
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      cancelPendingSwitch()
+      intentionalCloseRef.current = true
+      wsRef.current?.close()
+      wsRef.current = null
+    }
+  }, [])
 
   useEffect(() => {
     if (!ENGINE_URL) return
@@ -134,9 +172,12 @@ export default function LiveSandboxTerminal() {
       const left = Math.max(0, Math.floor((session.expiresAt - Date.now()) / 1000))
       setRemainingSec(left)
       if (left === 0) {
+        cancelPendingSwitch()
         intentionalCloseRef.current = true
         wsRef.current?.close()
+        wsRef.current = null
         setWsState('closed')
+        setSwitchingNode(false)
         setSession(null)
         setError('Sandbox session TTL expired. Launch a new sandbox to continue.')
       }
@@ -150,73 +191,37 @@ export default function LiveSandboxTerminal() {
     if (outputRef.current) {
       outputRef.current.scrollTop = outputRef.current.scrollHeight
     }
-  }, [output])
+  }, [currentOutput, activeNodeId])
 
-  useEffect(() => {
-    return () => {
-      intentionalCloseRef.current = true
-      wsRef.current?.close()
+  const connectNodeSocket = (active: ActiveSession, targetWsPath: string, nodeId: string) => {
+    cancelPendingSwitch()
+    const myGen = connectGenRef.current
+
+    if (!WS_PATH_RE.test(targetWsPath)) {
+      setSwitchingNode(false)
+      setWsState('closed')
+      setError('Invalid terminal WebSocket path returned by lab engine.')
+      return
     }
-  }, [])
 
-  const launchSession = async () => {
-    if (!ENGINE_URL) return
-    setBooting(true)
-    setError(null)
-    setCheckpoints(null)
-    setOutput('')
-    setWsState('connecting')
-    intentionalCloseRef.current = false
+    const openSocket = () => {
+      if (!mountedRef.current || connectGenRef.current !== myGen) return
+      intentionalCloseRef.current = false
+      setWsState('connecting')
+      setActiveNodeId(nodeId)
 
-    try {
-      const res = await fetch(`${ENGINE_URL}/v1/sessions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scenarioId: selectedScenario }),
-      })
-      const data = await readJsonSafe<{
-        sessionId?: string
-        scenarioId?: string
-        token?: string
-        expiresAt?: number
-        wsPath?: string
-        error?: string
-      }>(res)
-
-      if (
-        !res.ok ||
-        !data?.sessionId ||
-        !data.token ||
-        !data.wsPath ||
-        !data.wsPath.startsWith('/') ||
-        typeof data.expiresAt !== 'number'
-      ) {
-        setWsState('idle')
-        setError(data?.error || `Failed to launch sandbox (HTTP ${res.status}).`)
-        return
-      }
-
-      const active: ActiveSession = {
-        sessionId: data.sessionId,
-        scenarioId: data.scenarioId || selectedScenario,
-        token: data.token,
-        expiresAt: data.expiresAt,
-        wsPath: data.wsPath,
-      }
-      setSession(active)
-
-      const wsUrl = ENGINE_URL.replace(/^http/i, 'ws') + active.wsPath
+      const wsUrl = ENGINE_URL.replace(/^http/i, 'ws') + targetWsPath
       const ws = new WebSocket(wsUrl)
       wsRef.current = ws
 
       let wsAuthed = false
       ws.onopen = () => {
-        if (wsRef.current !== ws) return
+        if (wsRef.current !== ws || connectGenRef.current !== myGen) return
         // Authenticate over the encrypted WS channel (never via URL query params)
         ws.send(JSON.stringify({ type: 'auth', token: active.token }))
       }
       ws.onmessage = (evt) => {
-        if (wsRef.current !== ws) return
+        if (wsRef.current !== ws || connectGenRef.current !== myGen) return
         const raw = String(evt.data)
         if (!wsAuthed && raw.startsWith('{') && raw.endsWith('}')) {
           try {
@@ -224,6 +229,7 @@ export default function LiveSandboxTerminal() {
             if (ctrl.type === 'auth_ok') {
               wsAuthed = true
               setWsState('open')
+              setSwitchingNode(false)
               return
             }
           } catch {
@@ -233,36 +239,139 @@ export default function LiveSandboxTerminal() {
         if (!wsAuthed) {
           wsAuthed = true
           setWsState('open')
+          setSwitchingNode(false)
         }
-        setOutput((prev) => (prev + stripAnsi(raw)).slice(-24000))
+        setNodeOutputs((prev) => ({
+          ...prev,
+          [nodeId]: ((prev[nodeId] || '') + stripAnsi(raw)).slice(-24000),
+        }))
       }
       ws.onerror = () => {
-        if (wsRef.current !== ws) return
+        if (wsRef.current !== ws || connectGenRef.current !== myGen) return
+        setSwitchingNode(false)
         setError('WebSocket connection to sandbox terminal failed.')
       }
       ws.onclose = (evt) => {
         if (wsRef.current !== ws) return
         wsRef.current = null
         setWsState('closed')
-        if (!intentionalCloseRef.current) {
+        setSwitchingNode(false)
+        if (!intentionalCloseRef.current && connectGenRef.current === myGen) {
           const reason = evt.reason ? ` (${evt.reason})` : ''
-          setError(`Sandbox terminal disconnected${reason}. Destroy or launch a new sandbox to reconnect.`)
+          setError(`Sandbox terminal disconnected${reason}. Click the node tab to reconnect or destroy the sandbox.`)
         }
       }
+    }
+
+    // If switching nodes, wait for prior socket close so server releases single-socket lock cleanly
+    const prior = wsRef.current
+    if (prior && prior.readyState !== WebSocket.CLOSED) {
+      intentionalCloseRef.current = true
+      wsRef.current = null
+      let opened = false
+      const proceed = () => {
+        if (opened || connectGenRef.current !== myGen) return
+        opened = true
+        if (switchTimerRef.current !== null) {
+          window.clearTimeout(switchTimerRef.current)
+          switchTimerRef.current = null
+        }
+        openSocket()
+      }
+      prior.addEventListener('close', proceed, { once: true })
+      prior.close(1000, 'Switching node')
+      switchTimerRef.current = window.setTimeout(proceed, 600)
+    } else {
+      openSocket()
+    }
+  }
+
+  const launchSession = async () => {
+    if (!ENGINE_URL) return
+    setBooting(true)
+    setError(null)
+    setCheckpoints(null)
+    setNodeOutputs({})
+    setWsState('connecting')
+    intentionalCloseRef.current = false
+
+    try {
+      const res = await fetch(`${ENGINE_URL}/v1/sessions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenarioId: selectedScenario }),
+      })
+      if (!mountedRef.current) return
+
+      const data = await readJsonSafe<{
+        sessionId?: string
+        scenarioId?: string
+        mode?: 'single' | 'topology'
+        token?: string
+        expiresAt?: number
+        wsPath?: string
+        nodes?: SessionNodeView[]
+        links?: SessionLinkView[]
+        error?: string
+      }>(res)
+
+      if (
+        !res.ok ||
+        !data?.sessionId ||
+        !data.token ||
+        !data.wsPath ||
+        !WS_PATH_RE.test(data.wsPath) ||
+        typeof data.expiresAt !== 'number'
+      ) {
+        setWsState('idle')
+        setError(data?.error || `Failed to launch sandbox (HTTP ${res.status}).`)
+        return
+      }
+
+      const nodes: SessionNodeView[] =
+        Array.isArray(data.nodes) && data.nodes.length > 0
+          ? data.nodes
+          : [{ id: 'main', label: 'Linux Sandbox', role: 'host', wsPath: data.wsPath }]
+
+      const active: ActiveSession = {
+        sessionId: data.sessionId,
+        scenarioId: data.scenarioId || selectedScenario,
+        mode: data.mode === 'topology' ? 'topology' : 'single',
+        token: data.token,
+        expiresAt: data.expiresAt,
+        wsPath: data.wsPath,
+        nodes,
+        links: Array.isArray(data.links) ? data.links : [],
+      }
+
+      setSession(active)
+      const firstNode = nodes[0]
+      connectNodeSocket(active, firstNode.wsPath, firstNode.id)
     } catch {
+      if (!mountedRef.current) return
       setWsState('idle')
       setError('Could not reach lab engine.')
     } finally {
-      setBooting(false)
+      if (mountedRef.current) setBooting(false)
     }
+  }
+
+  const handleSelectNode = (node: SessionNodeView) => {
+    if (!session) return
+    if (node.id === activeNodeId && wsState !== 'closed') return
+    setError(null)
+    setSwitchingNode(true)
+    connectNodeSocket(session, node.wsPath, node.id)
   }
 
   const destroySession = async () => {
     if (!session || !ENGINE_URL) return
+    cancelPendingSwitch()
     intentionalCloseRef.current = true
     wsRef.current?.close()
     wsRef.current = null
     setWsState('idle')
+    setSwitchingNode(false)
 
     let teardownWarning: string | null = null
     try {
@@ -282,6 +391,7 @@ export default function LiveSandboxTerminal() {
     }
     setSession(null)
     setCheckpoints(null)
+    setNodeOutputs({})
     setError(teardownWarning)
   }
 
@@ -333,10 +443,10 @@ export default function LiveSandboxTerminal() {
             <WifiOff className="w-4 h-4 text-amber-500" aria-hidden="true" />
             <span>
               {engineStatus === 'unconfigured'
-                ? 'Live Stage 4A Sandbox Engine not configured — running local Stage 3 browser prototype.'
+                ? 'Live Sandbox Engine not configured — running local Stage 3 browser prototype.'
                 : engineStatus === 'checking'
-                  ? 'Connecting to Stage 4A Lab Engine…'
-                  : 'Stage 4A Lab Engine unavailable — using local Stage 3 browser prototype.'}
+                  ? 'Connecting to Live Lab Engine…'
+                  : 'Live Lab Engine unavailable — using local Stage 3 browser prototype.'}
             </span>
           </span>
           <span className="font-mono text-[11px] uppercase tracking-wider">Prototype Mode</span>
@@ -348,19 +458,26 @@ export default function LiveSandboxTerminal() {
 
   const mm = String(Math.floor(remainingSec / 60)).padStart(2, '0')
   const ss = String(remainingSec % 60).padStart(2, '0')
+  const isTopology = session?.mode === 'topology'
 
   return (
     <div data-surface="instrument" className="rounded-2xl border border-slate-800 overflow-hidden">
       {/* Session Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-800 bg-slate-900/80">
         <div className="flex flex-wrap items-center gap-2.5">
-          <Terminal className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+          {isTopology ? (
+            <Network className="w-4 h-4 text-sky-400" aria-hidden="true" />
+          ) : (
+            <Terminal className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+          )}
           <span className="text-xs font-mono font-semibold text-slate-100">
-            Stage 4A · Live Disposable Linux Sandbox
+            {isTopology
+              ? 'Stage 4B · Multi-Node Networking Topology'
+              : 'Stage 4A/4B · Live Disposable Lab Sandbox'}
           </span>
           <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono text-emerald-300">
             <ShieldCheck className="w-3 h-3" aria-hidden="true" />
-            Isolated (--network=none)
+            {isTopology ? 'Isolated (--internal)' : 'Isolated (--network=none)'}
           </span>
         </div>
 
@@ -375,6 +492,7 @@ export default function LiveSandboxTerminal() {
               >
                 {scenarios.map((sc) => (
                   <option key={sc.id} value={sc.id}>
+                    {sc.mode === 'topology' ? `[${sc.nodeCount || 2}-Node] ` : ''}
                     {sc.title}
                   </option>
                 ))}
@@ -417,6 +535,16 @@ export default function LiveSandboxTerminal() {
         </div>
       </div>
 
+      {session && session.nodes.length > 1 && (
+        <TopologyNodeBar
+          nodes={session.nodes}
+          links={session.links}
+          activeNodeId={activeNodeId}
+          switching={switchingNode}
+          onSelectNode={handleSelectNode}
+        />
+      )}
+
       {error && (
         <div className="px-5 py-2.5 bg-red-950/60 border-b border-red-500/40 text-xs text-red-200">
           {error}
@@ -432,6 +560,11 @@ export default function LiveSandboxTerminal() {
               ) : (
                 <XCircle className="w-3.5 h-3.5 text-red-400 shrink-0" />
               )}
+              {cp.node && (
+                <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-sky-300">
+                  {cp.node}
+                </span>
+              )}
               <span className={cp.passed ? 'text-emerald-300' : 'text-red-300'}>
                 {cp.title}
               </span>
@@ -445,13 +578,13 @@ export default function LiveSandboxTerminal() {
         className="h-80 overflow-y-auto px-5 py-4 font-mono text-xs text-slate-200 bg-[#080b10] whitespace-pre-wrap"
       >
         {session
-          ? output ||
+          ? currentOutput ||
             (wsState === 'connecting'
-              ? 'Connecting to disposable Linux sandbox…'
+              ? `Connecting to ${activeNodeId} terminal…`
               : wsState === 'closed'
                 ? 'Terminal connection closed.'
-                : 'Connected to disposable Linux sandbox…')
-          : 'Click "Launch Sandbox" to boot a hardened disposable Alpine Linux container with isolated workspace and server-side checkpoint checks.'}
+                : `Connected to ${activeNodeId}…`)
+          : 'Select a Linux sandbox or multi-node OSPF/BGP/VLAN topology and click "Launch Sandbox" to boot isolated containers with server-side checkpoint checks.'}
       </pre>
 
       {session && (
@@ -459,7 +592,9 @@ export default function LiveSandboxTerminal() {
           onSubmit={sendLine}
           className="flex items-center gap-2 px-5 py-3 border-t border-slate-800 bg-slate-950 font-mono text-xs"
         >
-          <span className="text-emerald-400 shrink-0">$</span>
+          <span className="text-emerald-400 shrink-0">
+            {isTopology ? `${activeNodeId}$` : '$'}
+          </span>
           <input
             type="text"
             value={cmdInput}
@@ -467,9 +602,11 @@ export default function LiveSandboxTerminal() {
             disabled={wsState !== 'open'}
             placeholder={
               wsState === 'open'
-                ? 'Enter Linux command (e.g. cat README.txt, ip addr)…'
+                ? isTopology
+                  ? 'Enter command (e.g. cat README.txt, vtysh, ip -br addr)…'
+                  : 'Enter Linux command (e.g. cat README.txt, ip addr)…'
                 : wsState === 'connecting'
-                  ? 'Connecting to sandbox terminal…'
+                  ? `Connecting to ${activeNodeId}…`
                   : 'Terminal disconnected — destroy and launch a new sandbox'
             }
             autoComplete="off"

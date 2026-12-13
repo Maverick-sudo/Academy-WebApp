@@ -33,7 +33,7 @@ export default function LabStudioPage() {
 
       <header className="max-w-3xl space-y-3">
         <p className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--primary)]">
-          Stage 4A · Interactive Learning Studio
+          Stage 4A/4B · Interactive Learning Studio
         </p>
         <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[var(--foreground)]">
           Network Topology &amp; Terminal Studio
