@@ -25,14 +25,15 @@ interface RemoteScenario {
   description: string
   difficulty: string
   estimatedMinutes: number
-  mode?: 'single' | 'topology'
+  mode?: 'single' | 'topology' | 'microvm'
+  requiresAuth?: boolean
   nodeCount?: number
 }
 
 interface ActiveSession {
   sessionId: string
   scenarioId: string
-  mode: 'single' | 'topology'
+  mode: 'single' | 'topology' | 'microvm'
   token: string
   expiresAt: number
   wsPath: string
@@ -306,7 +307,7 @@ export default function LiveSandboxTerminal() {
       const data = await readJsonSafe<{
         sessionId?: string
         scenarioId?: string
-        mode?: 'single' | 'topology'
+        mode?: 'single' | 'topology' | 'microvm'
         token?: string
         expiresAt?: number
         wsPath?: string
@@ -336,7 +337,12 @@ export default function LiveSandboxTerminal() {
       const active: ActiveSession = {
         sessionId: data.sessionId,
         scenarioId: data.scenarioId || selectedScenario,
-        mode: data.mode === 'topology' ? 'topology' : 'single',
+        mode:
+          data.mode === 'microvm'
+            ? 'microvm'
+            : data.mode === 'topology'
+              ? 'topology'
+              : 'single',
         token: data.token,
         expiresAt: data.expiresAt,
         wsPath: data.wsPath,
@@ -459,6 +465,7 @@ export default function LiveSandboxTerminal() {
   const mm = String(Math.floor(remainingSec / 60)).padStart(2, '0')
   const ss = String(remainingSec % 60).padStart(2, '0')
   const isTopology = session?.mode === 'topology'
+  const isMicroVm = session?.mode === 'microvm'
 
   return (
     <div data-surface="instrument" className="rounded-2xl border border-slate-800 overflow-hidden">
@@ -471,13 +478,19 @@ export default function LiveSandboxTerminal() {
             <Terminal className="w-4 h-4 text-emerald-400" aria-hidden="true" />
           )}
           <span className="text-xs font-mono font-semibold text-slate-100">
-            {isTopology
-              ? 'Stage 4B · Multi-Node Networking Topology'
-              : 'Stage 4A/4B · Live Disposable Lab Sandbox'}
+            {isMicroVm
+              ? 'Stage 4C · Hardware-Isolated KVM MicroVM'
+              : isTopology
+                ? 'Stage 4B · Multi-Node Networking Topology'
+                : 'Stage 4A/4B/4C · Live Disposable Lab Sandbox'}
           </span>
           <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono text-emerald-300">
             <ShieldCheck className="w-3 h-3" aria-hidden="true" />
-            {isTopology ? 'Isolated (--internal)' : 'Isolated (--network=none)'}
+            {isMicroVm
+              ? 'KVM Isolated (No NAT)'
+              : isTopology
+                ? 'Isolated (--internal)'
+                : 'Isolated (--network=none)'}
           </span>
         </div>
 
@@ -492,7 +505,11 @@ export default function LiveSandboxTerminal() {
               >
                 {scenarios.map((sc) => (
                   <option key={sc.id} value={sc.id}>
-                    {sc.mode === 'topology' ? `[${sc.nodeCount || 2}-Node] ` : ''}
+                    {sc.mode === 'microvm'
+                      ? '[MicroVM · Auth] '
+                      : sc.mode === 'topology'
+                        ? `[${sc.nodeCount || 2}-Node] `
+                        : ''}
                     {sc.title}
                   </option>
                 ))}
@@ -593,7 +610,7 @@ export default function LiveSandboxTerminal() {
           className="flex items-center gap-2 px-5 py-3 border-t border-slate-800 bg-slate-950 font-mono text-xs"
         >
           <span className="text-emerald-400 shrink-0">
-            {isTopology ? `${activeNodeId}$` : '$'}
+            {isTopology || isMicroVm ? `${activeNodeId}$` : '$'}
           </span>
           <input
             type="text"
