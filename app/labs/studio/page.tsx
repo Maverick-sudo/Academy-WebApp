@@ -8,7 +8,7 @@ import InteractiveExercise from '@/components/learn/InteractiveExercise'
 export const metadata: Metadata = {
   title: 'Interactive Lab Studio',
   description:
-    'Hands-on interactive network topology simulator, browser terminal prototype, and guided troubleshooting checkpoints.',
+    'Hands-on interactive network topology simulator, live disposable Linux sandbox terminal, and guided troubleshooting checkpoints.',
 }
 
 export default function LabStudioPage() {
@@ -33,7 +33,7 @@ export default function LabStudioPage() {
 
       <header className="max-w-3xl space-y-3">
         <p className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--primary)]">
-          Stage 3 · Interactive Learning Studio
+          Stage 4A · Interactive Learning Studio
         </p>
         <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[var(--foreground)]">
           Network Topology &amp; Terminal Studio
@@ -48,10 +48,10 @@ export default function LabStudioPage() {
       <div className="space-y-4">
         <div>
           <h2 className="font-editorial text-2xl font-semibold text-[var(--foreground)]">
-            Browser Terminal Prototype
+            Disposable Linux Sandbox &amp; Terminal
           </h2>
           <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-            Practice Linux networking and Cisco IOS diagnostic commands. Stage 4 will connect this interface to disposable Containerlab and VM sandboxes.
+            Practice Linux networking and diagnostic commands in a live isolated container sandbox, with automatic fallback to the local browser terminal prototype when offline.
           </p>
         </div>
         <LiveSandboxTerminal />

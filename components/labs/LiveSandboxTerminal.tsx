@@ -38,9 +38,20 @@ interface CheckpointResult {
 }
 
 const ENGINE_URL = (process.env.NEXT_PUBLIC_LAB_ENGINE_URL || '').replace(/\/$/, '')
+const DISCOVERY_TIMEOUT_MS = 5000
 
 function stripAnsi(text: string): string {
   return text.replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '')
+}
+
+async function readJsonSafe<T>(res: Response): Promise<T | null> {
+  try {
+    const text = await res.text()
+    if (!text) return null
+    return JSON.parse(text) as T
+  } catch {
+    return null
+  }
 }
 
 export default function LiveSandboxTerminal() {
@@ -50,6 +61,7 @@ export default function LiveSandboxTerminal() {
   const [scenarios, setScenarios] = useState<RemoteScenario[]>([])
   const [selectedScenario, setSelectedScenario] = useState('linux-networking-basics')
   const [session, setSession] = useState<ActiveSession | null>(null)
+  const [wsState, setWsState] = useState<'idle' | 'connecting' | 'open' | 'closed'>('idle')
   const [booting, setBooting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [output, setOutput] = useState('')
@@ -59,30 +71,44 @@ export default function LiveSandboxTerminal() {
   const [verifying, setVerifying] = useState(false)
 
   const wsRef = useRef<WebSocket | null>(null)
+  const intentionalCloseRef = useRef(false)
   const outputRef = useRef<HTMLPreElement>(null)
 
   useEffect(() => {
     if (!ENGINE_URL) return
+    // Prevent silent browser mixed-content blocks when HTTPS app points to plain HTTP engine
+    if (
+      typeof window !== 'undefined' &&
+      window.location.protocol === 'https:' &&
+      /^http:\/\//i.test(ENGINE_URL)
+    ) {
+      setEngineStatus('offline')
+      return
+    }
+
     let cancelled = false
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => controller.abort(), DISCOVERY_TIMEOUT_MS)
+
     ;(async () => {
       try {
         const [healthRes, scenRes] = await Promise.all([
-          fetch(`${ENGINE_URL}/health`),
-          fetch(`${ENGINE_URL}/v1/scenarios`),
+          fetch(`${ENGINE_URL}/health`, { signal: controller.signal }),
+          fetch(`${ENGINE_URL}/v1/scenarios`, { signal: controller.signal }),
         ])
         if (cancelled) return
         if (!healthRes.ok) {
           setEngineStatus('offline')
           return
         }
-        const health = (await healthRes.json()) as { dockerReady?: boolean }
-        if (!health.dockerReady) {
+        const health = await readJsonSafe<{ dockerReady?: boolean }>(healthRes)
+        if (!health?.dockerReady) {
           setEngineStatus('offline')
           return
         }
         if (scenRes.ok) {
-          const data = (await scenRes.json()) as { scenarios?: RemoteScenario[] }
-          if (Array.isArray(data.scenarios) && data.scenarios.length > 0) {
+          const data = await readJsonSafe<{ scenarios?: RemoteScenario[] }>(scenRes)
+          if (Array.isArray(data?.scenarios) && data.scenarios.length > 0) {
             setScenarios(data.scenarios)
             setSelectedScenario(data.scenarios[0].id)
           }
@@ -90,10 +116,15 @@ export default function LiveSandboxTerminal() {
         setEngineStatus('online')
       } catch {
         if (!cancelled) setEngineStatus('offline')
+      } finally {
+        window.clearTimeout(timer)
       }
     })()
+
     return () => {
       cancelled = true
+      window.clearTimeout(timer)
+      controller.abort()
     }
   }, [])
 
@@ -103,8 +134,11 @@ export default function LiveSandboxTerminal() {
       const left = Math.max(0, Math.floor((session.expiresAt - Date.now()) / 1000))
       setRemainingSec(left)
       if (left === 0) {
+        intentionalCloseRef.current = true
         wsRef.current?.close()
+        setWsState('closed')
         setSession(null)
+        setError('Sandbox session TTL expired. Launch a new sandbox to continue.')
       }
     }
     tick()
@@ -120,6 +154,7 @@ export default function LiveSandboxTerminal() {
 
   useEffect(() => {
     return () => {
+      intentionalCloseRef.current = true
       wsRef.current?.close()
     }
   }, [])
@@ -130,6 +165,8 @@ export default function LiveSandboxTerminal() {
     setError(null)
     setCheckpoints(null)
     setOutput('')
+    setWsState('connecting')
+    intentionalCloseRef.current = false
 
     try {
       const res = await fetch(`${ENGINE_URL}/v1/sessions`, {
@@ -137,35 +174,83 @@ export default function LiveSandboxTerminal() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ scenarioId: selectedScenario }),
       })
-      const data = await res.json()
-      if (!res.ok) {
-        setError(data.error || 'Failed to launch sandbox.')
+      const data = await readJsonSafe<{
+        sessionId?: string
+        scenarioId?: string
+        token?: string
+        expiresAt?: number
+        wsPath?: string
+        error?: string
+      }>(res)
+
+      if (
+        !res.ok ||
+        !data?.sessionId ||
+        !data.token ||
+        !data.wsPath ||
+        !data.wsPath.startsWith('/') ||
+        typeof data.expiresAt !== 'number'
+      ) {
+        setWsState('idle')
+        setError(data?.error || `Failed to launch sandbox (HTTP ${res.status}).`)
         return
       }
 
       const active: ActiveSession = {
         sessionId: data.sessionId,
-        scenarioId: data.scenarioId,
+        scenarioId: data.scenarioId || selectedScenario,
         token: data.token,
         expiresAt: data.expiresAt,
         wsPath: data.wsPath,
       }
       setSession(active)
 
-      const wsUrl = ENGINE_URL.replace(/^http/, 'ws') + active.wsPath
+      const wsUrl = ENGINE_URL.replace(/^http/i, 'ws') + active.wsPath
       const ws = new WebSocket(wsUrl)
       wsRef.current = ws
 
+      let wsAuthed = false
+      ws.onopen = () => {
+        if (wsRef.current !== ws) return
+        // Authenticate over the encrypted WS channel (never via URL query params)
+        ws.send(JSON.stringify({ type: 'auth', token: active.token }))
+      }
       ws.onmessage = (evt) => {
-        setOutput((prev) => (prev + stripAnsi(String(evt.data))).slice(-24000))
+        if (wsRef.current !== ws) return
+        const raw = String(evt.data)
+        if (!wsAuthed && raw.startsWith('{') && raw.endsWith('}')) {
+          try {
+            const ctrl = JSON.parse(raw) as { type?: string }
+            if (ctrl.type === 'auth_ok') {
+              wsAuthed = true
+              setWsState('open')
+              return
+            }
+          } catch {
+            // fall through to terminal output
+          }
+        }
+        if (!wsAuthed) {
+          wsAuthed = true
+          setWsState('open')
+        }
+        setOutput((prev) => (prev + stripAnsi(raw)).slice(-24000))
       }
       ws.onerror = () => {
+        if (wsRef.current !== ws) return
         setError('WebSocket connection to sandbox terminal failed.')
       }
-      ws.onclose = () => {
+      ws.onclose = (evt) => {
+        if (wsRef.current !== ws) return
         wsRef.current = null
+        setWsState('closed')
+        if (!intentionalCloseRef.current) {
+          const reason = evt.reason ? ` (${evt.reason})` : ''
+          setError(`Sandbox terminal disconnected${reason}. Destroy or launch a new sandbox to reconnect.`)
+        }
       }
     } catch {
+      setWsState('idle')
       setError('Could not reach lab engine.')
     } finally {
       setBooting(false)
@@ -174,17 +259,30 @@ export default function LiveSandboxTerminal() {
 
   const destroySession = async () => {
     if (!session || !ENGINE_URL) return
+    intentionalCloseRef.current = true
     wsRef.current?.close()
+    wsRef.current = null
+    setWsState('idle')
+
+    let teardownWarning: string | null = null
     try {
-      await fetch(`${ENGINE_URL}/v1/sessions/${session.sessionId}`, {
+      const res = await fetch(`${ENGINE_URL}/v1/sessions/${session.sessionId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${session.token}` },
       })
+      if (!res.ok && res.status !== 404) {
+        const data = await readJsonSafe<{ error?: string }>(res)
+        teardownWarning =
+          data?.error ||
+          `Could not confirm remote session teardown (HTTP ${res.status}). It will expire automatically.`
+      }
     } catch {
-      // ignore teardown errors
+      teardownWarning =
+        'Could not reach lab engine to confirm session teardown. It will expire automatically.'
     }
     setSession(null)
     setCheckpoints(null)
+    setError(teardownWarning)
   }
 
   const verifySession = async () => {
@@ -196,9 +294,13 @@ export default function LiveSandboxTerminal() {
         method: 'POST',
         headers: { Authorization: `Bearer ${session.token}` },
       })
-      const data = (await res.json()) as { allPassed?: boolean; checkpoints?: CheckpointResult[]; error?: string }
-      if (!res.ok) {
-        setError(data.error || 'Verification failed.')
+      const data = await readJsonSafe<{
+        allPassed?: boolean
+        checkpoints?: CheckpointResult[]
+        error?: string
+      }>(res)
+      if (!res.ok || !data) {
+        setError(data?.error || `Verification failed (HTTP ${res.status}).`)
         return
       }
       const list = data.checkpoints || []
@@ -215,7 +317,10 @@ export default function LiveSandboxTerminal() {
 
   const sendLine = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return
+    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
+      setError('Terminal is not connected. Destroy and launch a new sandbox to run commands.')
+      return
+    }
     wsRef.current.send(JSON.stringify({ type: 'input', data: `${cmdInput}\n` }))
     setCmdInput('')
   }
@@ -228,13 +333,13 @@ export default function LiveSandboxTerminal() {
             <WifiOff className="w-4 h-4 text-amber-500" aria-hidden="true" />
             <span>
               {engineStatus === 'unconfigured'
-                ? 'Live Stage 4A Sandbox Engine not configured (running local Stage 3 browser prototype).'
+                ? 'Live Stage 4A Sandbox Engine not configured — running local Stage 3 browser prototype.'
                 : engineStatus === 'checking'
                   ? 'Connecting to Stage 4A Lab Engine…'
-                  : 'Stage 4A Lab Engine offline — using Stage 3 browser prototype.'}
+                  : 'Stage 4A Lab Engine unavailable — using local Stage 3 browser prototype.'}
             </span>
           </span>
-          <span className="font-mono text-[11px]">NEXT_PUBLIC_LAB_ENGINE_URL</span>
+          <span className="font-mono text-[11px] uppercase tracking-wider">Prototype Mode</span>
         </div>
         <TerminalPrototype />
       </div>
@@ -340,7 +445,12 @@ export default function LiveSandboxTerminal() {
         className="h-80 overflow-y-auto px-5 py-4 font-mono text-xs text-slate-200 bg-[#080b10] whitespace-pre-wrap"
       >
         {session
-          ? output || 'Connected to disposable Linux sandbox…'
+          ? output ||
+            (wsState === 'connecting'
+              ? 'Connecting to disposable Linux sandbox…'
+              : wsState === 'closed'
+                ? 'Terminal connection closed.'
+                : 'Connected to disposable Linux sandbox…')
           : 'Click "Launch Sandbox" to boot a hardened disposable Alpine Linux container with isolated workspace and server-side checkpoint checks.'}
       </pre>
 
@@ -354,14 +464,22 @@ export default function LiveSandboxTerminal() {
             type="text"
             value={cmdInput}
             onChange={(e) => setCmdInput(e.target.value)}
-            placeholder="Enter Linux command (e.g. cat README.txt, ip addr)…"
+            disabled={wsState !== 'open'}
+            placeholder={
+              wsState === 'open'
+                ? 'Enter Linux command (e.g. cat README.txt, ip addr)…'
+                : wsState === 'connecting'
+                  ? 'Connecting to sandbox terminal…'
+                  : 'Terminal disconnected — destroy and launch a new sandbox'
+            }
             autoComplete="off"
             spellCheck={false}
-            className="flex-1 bg-transparent outline-none text-slate-100 placeholder:text-slate-600"
+            className="flex-1 bg-transparent outline-none text-slate-100 placeholder:text-slate-600 disabled:opacity-50"
           />
           <button
             type="submit"
-            className="px-3 py-1 rounded bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400"
+            disabled={wsState !== 'open'}
+            className="px-3 py-1 rounded bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Send
           </button>
