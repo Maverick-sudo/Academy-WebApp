@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ArrowLeft, BookOpen } from 'lucide-react'
 import NetworkTopologySim from '@/components/labs/NetworkTopologySim'
 import LiveSandboxTerminal from '@/components/labs/LiveSandboxTerminal'
-import InteractiveExercise from '@/components/learn/InteractiveExercise'
+import CcnaScenarioWorkbench from '@/components/labs/CcnaScenarioWorkbench'
 
 export const metadata: Metadata = {
   title: 'Interactive Lab Studio',
@@ -57,29 +57,7 @@ export default function LabStudioPage() {
         <LiveSandboxTerminal />
       </div>
 
-      <InteractiveExercise
-        id="studio-tcp-ospf-checkpoint"
-        title="Guided Troubleshooting: Verify Gateway & TCP Handshake"
-        objective="Practice diagnosing an L3 misconfiguration and confirming end-to-end TCP reachability."
-        steps={[
-          {
-            instruction: 'In the Topology Simulator above, click "Inject fault → Bad Gateway" and run Ping (PC1 → PC2).',
-            expectedOutput: 'ARP Timeout: No ARP reply for configured gateway 192.168.10.254.',
-            troubleshooting: 'Check Router1 Gi0/0 IP address by clicking the Router1 node in the diagram.',
-          },
-          {
-            instruction: 'Select PC1, correct the Default Gateway back to Router1 Gi0/0 (192.168.10.1), and click "Trace TCP Handshake".',
-            expectedOutput: 'TCP [SYN] → TCP [SYN, ACK] → TCP [ACK] — Connection ESTABLISHED.',
-          },
-          {
-            instruction: 'In the Browser Terminal Prototype, inspect OSPF adjacencies on Router1.',
-            command: 'show ip ospf neighbor',
-            expectedOutput: 'Neighbor ID 10.0.0.2 (FULL/DR) and 10.0.0.3 (FULL/BDR).',
-          },
-        ]}
-        verificationPrompt="What is the Router1 Gi0/0 IPv4 address used as PC1's default gateway?"
-        expectedAnswer="192.168.10.1"
-      />
+      <CcnaScenarioWorkbench />
     </div>
   )
 }

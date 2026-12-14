@@ -54,6 +54,7 @@ interface CheckpointResult {
 const ENGINE_URL = (process.env.NEXT_PUBLIC_LAB_ENGINE_URL || '').replace(/\/$/, '')
 const DISCOVERY_TIMEOUT_MS = 5000
 const WS_PATH_RE = /^\/v1\/sessions\/[a-f0-9]+\/(terminal|nodes\/[a-z0-9_-]+\/terminal)$/i
+const SCENARIO_PARAM_RE = /^[a-z0-9][a-z0-9-]{0,63}$/i
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   invalid_state: 'GitHub sign-in session expired or invalid. Please try signing in again.',
@@ -108,6 +109,7 @@ export default function LiveSandboxTerminal() {
   const connectGenRef = useRef(0)
   const switchTimerRef = useRef<number | null>(null)
   const mountedRef = useRef(true)
+  const requestedScenarioRef = useRef<string | null>(null)
   const outputRef = useRef<HTMLPreElement>(null)
 
   const currentOutput = nodeOutputs[activeNodeId] || ''
@@ -122,9 +124,14 @@ export default function LiveSandboxTerminal() {
 
   useEffect(() => {
     mountedRef.current = true
-    // Surface OAuth callback error banners and clean ?authError from the URL
+    // Surface OAuth callback error banners, capture ?scenario=, and clean ?authError from the URL
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href)
+      const scenarioParam = url.searchParams.get('scenario')?.trim()
+      if (scenarioParam && SCENARIO_PARAM_RE.test(scenarioParam)) {
+        requestedScenarioRef.current = scenarioParam
+        setSelectedScenario(scenarioParam)
+      }
       const authErr = url.searchParams.get('authError')
       if (authErr) {
         setError(AUTH_ERROR_MESSAGES[authErr] || 'GitHub sign-in failed. Please try again.')
@@ -196,7 +203,9 @@ export default function LiveSandboxTerminal() {
           const data = await readJsonSafe<{ scenarios?: RemoteScenario[] }>(scenRes)
           if (Array.isArray(data?.scenarios) && data.scenarios.length > 0) {
             setScenarios(data.scenarios)
-            setSelectedScenario(data.scenarios[0].id)
+            const requested = requestedScenarioRef.current
+            const matched = requested ? data.scenarios.find((s) => s.id === requested) : null
+            setSelectedScenario(matched ? matched.id : data.scenarios[0].id)
           }
         }
         setEngineStatus('online')
@@ -530,7 +539,7 @@ export default function LiveSandboxTerminal() {
 
   if (engineStatus !== 'online') {
     return (
-      <div className="space-y-3">
+      <div id="live-sandbox" className="space-y-3">
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
           <span className="inline-flex items-center gap-2">
             <WifiOff className="w-4 h-4 text-amber-500" aria-hidden="true" />
@@ -555,7 +564,7 @@ export default function LiveSandboxTerminal() {
   const isMicroVm = session?.mode === 'microvm'
 
   return (
-    <div data-surface="instrument" className="rounded-2xl border border-slate-800 overflow-hidden">
+    <div id="live-sandbox" data-surface="instrument" className="rounded-2xl border border-slate-800 overflow-hidden">
       {/* Session Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-800 bg-slate-900/80">
         <div className="flex flex-wrap items-center gap-2.5">

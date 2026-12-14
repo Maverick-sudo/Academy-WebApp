@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { LAB_CATALOG, type LabCatalogueItem } from '@/lib/catalog'
 import { LAB_TRACKS, getLabGuidesByTrack } from '@/lib/labs'
+import CcnaProtocolLabs from '@/components/labs/CcnaProtocolLabs'
 
 export const metadata: Metadata = {
   title: 'Labs',
@@ -39,6 +40,14 @@ function StatusBadge({ status }: { status: LabCatalogueItem['status'] }) {
       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-medium">
         <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
         Available
+      </span>
+    )
+  }
+  if (status === 'Interactive') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-medium">
+        <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+        Live Sandbox
       </span>
     )
   }
@@ -97,6 +106,12 @@ export default function LabsPage() {
                   {t.shortLabel} ({t.guides.length})
                 </a>
               ))}
+              <a
+                href="#ccna-protocol-labs"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-slate-700 bg-slate-900/70 text-xs font-medium text-slate-200 hover:border-emerald-400 transition-colors"
+              >
+                CCNA Protocol Labs (6)
+              </a>
             </div>
           </div>
         </div>
@@ -167,6 +182,9 @@ export default function LabsPage() {
           </section>
         ))}
 
+        {/* CCNA Protocol-Split Interactive Labs */}
+        <CcnaProtocolLabs />
+
         {/* Networking, Security & Roadmap Catalogue */}
         <section aria-labelledby="other-labs-heading">
           <div className="mb-6 pb-4 border-b border-[var(--border)]">
@@ -174,10 +192,10 @@ export default function LabsPage() {
               id="other-labs-heading"
               className="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--foreground)]"
             >
-              Networking, Security &amp; Interactive Roadmap
+              Networking, Security &amp; Interactive Labs
             </h2>
             <p className="mt-1.5 text-sm text-[var(--muted-foreground)]">
-              Downloadable Packet Tracer topologies, Ansible playbooks, interactive prototypes, and planned Stage 4 isolated runtimes.
+              Downloadable Packet Tracer topologies, Ansible playbooks, and interactive Stage 4 browser sandbox scenarios.
             </p>
           </div>
 
@@ -216,7 +234,15 @@ export default function LabsPage() {
                 </div>
 
                 <div className="mt-6 pt-4 border-t border-[var(--border)] flex items-center justify-between">
-                  {lab.href ? (
+                  {lab.href && (lab.scenarioId || lab.href.startsWith('/labs/studio')) ? (
+                    <Link
+                      href={lab.href}
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 dark:text-emerald-400 hover:underline"
+                    >
+                      Launch interactive lab
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                  ) : lab.href ? (
                     <Link
                       href={lab.href}
                       className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary)] hover:underline"

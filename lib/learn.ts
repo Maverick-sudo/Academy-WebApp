@@ -223,6 +223,12 @@ export async function getPublicationContent(course: string, slug: string) {
     throw new Error(`Invalid publication file for ${course}/${slug}`)
   }
 
-  const content = fs.readFileSync(path.join(getCourseDir(course), publication.fileName), 'utf8')
+  const courseRealDir = fs.realpathSync(getCourseDir(course))
+  const fileRealPath = fs.realpathSync(path.join(courseRealDir, publication.fileName))
+  if (!fileRealPath.startsWith(courseRealDir + path.sep)) {
+    throw new Error(`Invalid publication path for ${course}/${slug}`)
+  }
+
+  const content = fs.readFileSync(fileRealPath, 'utf8')
   return { ...publication, content }
 }

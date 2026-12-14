@@ -67,10 +67,11 @@ export interface LabCatalogueItem {
   category: 'Linux & Server' | 'Cybersecurity' | 'Network Simulation' | 'Packet & Protocol'
   subject: CatalogSubject
   difficulty: CatalogDifficulty
-  status: 'Available (Download)' | 'Prototype' | 'Planned'
+  status: 'Available (Download)' | 'Interactive' | 'Prototype' | 'Planned'
   estimatedTime: string
   description: string
   requirements: string[]
+  scenarioId?: string
   href?: string
   externalHref?: string
 }
@@ -119,11 +120,13 @@ export const LAB_CATALOG: LabCatalogueItem[] = [
     category: 'Packet & Protocol',
     subject: 'networking',
     difficulty: 'Beginner',
-    status: 'Planned',
+    status: 'Interactive',
     estimatedTime: '45 min',
     description:
       'Interactive two-host topology for observing SYN/SYN-ACK/ACK flows, simulating dropped packets, inspecting tcpdump traces, and diagnosing MTU or RST failures.',
-    requirements: ['Browser only (Stage 4 Containerlab runtime)'],
+    requirements: ['Browser only (Stage 4 live sandbox with local fallback)'],
+    scenarioId: 'tcp-three-way',
+    href: '/labs/studio/?scenario=tcp-three-way',
   },
   {
     id: 'linux-systemd-networking',
@@ -131,11 +134,13 @@ export const LAB_CATALOG: LabCatalogueItem[] = [
     category: 'Linux & Server',
     subject: 'systems',
     difficulty: 'Beginner',
-    status: 'Planned',
+    status: 'Interactive',
     estimatedTime: '60 min',
     description:
       'Boot an isolated Linux container to inspect processes, systemd units, firewall rules, DNS resolution, and socket states from a browser terminal.',
-    requirements: ['Browser only (Stage 4 isolated VM runtime)'],
+    requirements: ['Browser only (Stage 4 live sandbox with local fallback)'],
+    scenarioId: 'linux-networking-basics',
+    href: '/labs/studio/?scenario=linux-networking-basics',
   },
   {
     id: 'owasp-web-pentest-sandbox',
@@ -143,11 +148,13 @@ export const LAB_CATALOG: LabCatalogueItem[] = [
     category: 'Cybersecurity',
     subject: 'security',
     difficulty: 'Intermediate',
-    status: 'Planned',
+    status: 'Interactive',
     estimatedTime: '90 min',
     description:
       'Identify, exploit, and remediate injection, broken access control, and authentication flaws inside a strictly isolated disposable target.',
-    requirements: ['HTTP fundamentals', 'Browser only (Stage 4 isolated sandbox)'],
+    requirements: ['HTTP fundamentals', 'Browser only (Stage 4 isolated MicroVM / sandbox)'],
+    scenarioId: 'sec-web-sqli-ssrf',
+    href: '/labs/studio/?scenario=sec-web-sqli-ssrf',
   },
   {
     id: 'vlan-trunking-fault-injection',
@@ -155,11 +162,13 @@ export const LAB_CATALOG: LabCatalogueItem[] = [
     category: 'Network Simulation',
     subject: 'networking',
     difficulty: 'Intermediate',
-    status: 'Prototype',
+    status: 'Interactive',
     estimatedTime: '60 min',
     description:
       'Configure switch trunks, diagnose native VLAN mismatches, observe STP root-bridge elections, and restore broken inter-VLAN routing.',
-    requirements: ['VLAN & Layer 2 switching basics'],
+    requirements: ['VLAN & Layer 2 switching basics', 'Browser only (Stage 4 multi-node sandbox)'],
+    scenarioId: 'vlan-inter-vlan-routing',
+    href: '/labs/studio/?scenario=vlan-inter-vlan-routing',
   },
 ]
 

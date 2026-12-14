@@ -58,7 +58,7 @@ export default async function PublicationPage({ params }: PublicationPageProps) 
             img({ src, alt }) {
               if (!src || typeof src !== 'string') return null
               const resolvedSrc =
-                src.startsWith('http://') || src.startsWith('https://') || src.startsWith('/')
+                src.startsWith('http://') || src.startsWith('https://') || (src.startsWith('/') && !src.startsWith('//'))
                   ? src
                   : `/${course}/images/${src.replace(/^\.\//, '')}`
               return (
