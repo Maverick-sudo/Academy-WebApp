@@ -11,6 +11,8 @@ import {
   ShieldCheck,
   WifiOff,
   Network,
+  LogIn,
+  LogOut,
 } from 'lucide-react'
 import TerminalPrototype from './TerminalPrototype'
 import TopologyNodeBar, {
@@ -53,6 +55,15 @@ const ENGINE_URL = (process.env.NEXT_PUBLIC_LAB_ENGINE_URL || '').replace(/\/$/,
 const DISCOVERY_TIMEOUT_MS = 5000
 const WS_PATH_RE = /^\/v1\/sessions\/[a-f0-9]+\/(terminal|nodes\/[a-z0-9_-]+\/terminal)$/i
 
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  invalid_state: 'GitHub sign-in session expired or invalid. Please try signing in again.',
+  token_exchange_failed: 'GitHub sign-in failed during token exchange. Please try again.',
+  missing_access_token: 'GitHub did not return an access token. Please try again.',
+  user_fetch_failed: 'Could not verify your GitHub profile. Please try again.',
+  invalid_user_profile: 'GitHub returned an incomplete user profile.',
+  oauth_network_error: 'Network error while contacting GitHub. Please try again.',
+}
+
 function stripAnsi(text: string): string {
   return text.replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '')
 }
@@ -84,6 +95,13 @@ export default function LiveSandboxTerminal() {
   const [remainingSec, setRemainingSec] = useState<number>(0)
   const [checkpoints, setCheckpoints] = useState<CheckpointResult[] | null>(null)
   const [verifying, setVerifying] = useState(false)
+  const [authState, setAuthState] = useState<{
+    configured: boolean
+    authenticated: boolean
+    login?: string
+    token?: string
+    expiresAt?: number
+  }>({ configured: false, authenticated: false })
 
   const wsRef = useRef<WebSocket | null>(null)
   const intentionalCloseRef = useRef(false)
@@ -104,6 +122,16 @@ export default function LiveSandboxTerminal() {
 
   useEffect(() => {
     mountedRef.current = true
+    // Surface OAuth callback error banners and clean ?authError from the URL
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href)
+      const authErr = url.searchParams.get('authError')
+      if (authErr) {
+        setError(AUTH_ERROR_MESSAGES[authErr] || 'GitHub sign-in failed. Please try again.')
+        url.searchParams.delete('authError')
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash)
+      }
+    }
     return () => {
       mountedRef.current = false
       cancelPendingSwitch()
@@ -131,11 +159,30 @@ export default function LiveSandboxTerminal() {
 
     ;(async () => {
       try {
-        const [healthRes, scenRes] = await Promise.all([
+        const [healthRes, scenRes, authRes] = await Promise.all([
           fetch(`${ENGINE_URL}/health`, { signal: controller.signal }),
           fetch(`${ENGINE_URL}/v1/scenarios`, { signal: controller.signal }),
+          fetch('/api/auth/token/', { cache: 'no-store', signal: controller.signal }).catch(() => null),
         ])
         if (cancelled) return
+        if (authRes && authRes.ok) {
+          const authData = await readJsonSafe<{
+            configured?: boolean
+            authenticated?: boolean
+            login?: string
+            token?: string
+            expiresAt?: number
+          }>(authRes)
+          if (authData) {
+            setAuthState({
+              configured: Boolean(authData.configured),
+              authenticated: Boolean(authData.authenticated),
+              login: authData.login,
+              token: authData.token,
+              expiresAt: authData.expiresAt,
+            })
+          }
+        }
         if (!healthRes.ok) {
           setEngineStatus('offline')
           return
@@ -287,8 +334,41 @@ export default function LiveSandboxTerminal() {
     }
   }
 
+  const signOutLearner = async () => {
+    try {
+      const res = await fetch('/api/auth/token/', { method: 'DELETE' })
+      if (!res.ok) {
+        setError(`Could not complete sign-out (HTTP ${res.status}). Please retry.`)
+        return
+      }
+      setAuthState((prev) => ({
+        configured: prev.configured,
+        authenticated: false,
+      }))
+    } catch {
+      setError('Network error while signing out. Please retry.')
+    }
+  }
+
   const launchSession = async () => {
     if (!ENGINE_URL) return
+    const selectedMeta = scenarios.find((s) => s.id === selectedScenario)
+    const needsAuth = Boolean(selectedMeta?.requiresAuth || selectedMeta?.mode === 'microvm')
+    if (needsAuth) {
+      if (!authState.configured) {
+        setError('GitHub authentication is not enabled on this deployment yet for MicroVM labs.')
+        return
+      }
+      const expired = typeof authState.expiresAt === 'number' && authState.expiresAt <= Date.now()
+      if (!authState.authenticated || !authState.token || expired) {
+        if (expired) {
+          setAuthState((prev) => ({ configured: prev.configured, authenticated: false }))
+        }
+        setError('Sign in with GitHub first to launch hardware-isolated MicroVM security labs.')
+        return
+      }
+    }
+
     setBooting(true)
     setError(null)
     setCheckpoints(null)
@@ -297,9 +377,13 @@ export default function LiveSandboxTerminal() {
     intentionalCloseRef.current = false
 
     try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      if (needsAuth && authState.token) {
+        headers.Authorization = `Bearer ${authState.token}`
+      }
       const res = await fetch(`${ENGINE_URL}/v1/sessions`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ scenarioId: selectedScenario }),
       })
       if (!mountedRef.current) return
@@ -325,6 +409,9 @@ export default function LiveSandboxTerminal() {
         typeof data.expiresAt !== 'number'
       ) {
         setWsState('idle')
+        if (res.status === 401) {
+          setAuthState((prev) => ({ configured: prev.configured, authenticated: false }))
+        }
         setError(data?.error || `Failed to launch sandbox (HTTP ${res.status}).`)
         return
       }
@@ -497,6 +584,26 @@ export default function LiveSandboxTerminal() {
         <div className="flex flex-wrap items-center gap-2">
           {!session ? (
             <>
+              {authState.configured && !authState.authenticated && (
+                <a
+                  href="/api/auth/github/"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-950 text-slate-200 text-xs font-medium hover:border-slate-500"
+                >
+                  <LogIn className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />
+                  Sign in with GitHub
+                </a>
+              )}
+              {authState.authenticated && (
+                <button
+                  type="button"
+                  onClick={signOutLearner}
+                  title="Sign out"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-950 text-slate-300 text-xs font-mono hover:border-slate-500"
+                >
+                  <span>@{authState.login}</span>
+                  <LogOut className="w-3 h-3 text-slate-400" aria-hidden="true" />
+                </button>
+              )}
               <select
                 aria-label="Select lab scenario"
                 value={selectedScenario}
