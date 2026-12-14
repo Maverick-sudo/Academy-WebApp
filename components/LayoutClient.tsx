@@ -95,7 +95,12 @@ export default function LayoutClient({ children, sidebarData }: LayoutClientProp
       </div>
       <Footer />
       {isDocsRoute && (
-        <MobileNavDrawer isOpen={isMobileOpen} onClose={() => setIsMobileOpen(false)}>
+        <MobileNavDrawer
+          isOpen={isMobileOpen}
+          onClose={() => setIsMobileOpen(false)}
+          visibilityClassName="xl:hidden"
+          contentClassName="bg-[var(--background)] text-[var(--foreground)]"
+        >
           <CompactMobileTree open={isMobileOpen} onClose={() => setIsMobileOpen(false)} data={sidebarData} />
         </MobileNavDrawer>
       )}

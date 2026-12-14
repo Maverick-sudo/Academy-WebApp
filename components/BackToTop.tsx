@@ -1,9 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { ArrowUp } from 'lucide-react'
 
 export default function BackToTop() {
+  const pathname = usePathname()
+  const isDocsRoute = pathname?.startsWith('/docs') ?? false
   const [isVisible, setIsVisible] = useState(false)
   const [scrollProgress, setScrollProgress] = useState(0)
 
@@ -39,7 +42,7 @@ export default function BackToTop() {
   return (
     <button
       onClick={scrollToTop}
-      className="fixed bottom-8 right-8 z-50 group"
+      className={`fixed bottom-8 right-8 z-50 group ${isDocsRoute ? 'hidden xl:block' : ''}`}
       aria-label="Scroll to top"
     >
       {/* Progress ring */}

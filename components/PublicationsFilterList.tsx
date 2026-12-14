@@ -60,7 +60,7 @@ export default function PublicationsFilterList({ items }: { items: PublicationCa
           <button
             type="button"
             onClick={() => setSelectedSubject('all')}
-            className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${
+            className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs border transition-colors ${
               selectedSubject === 'all'
                 ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-medium'
                 : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
@@ -73,7 +73,7 @@ export default function PublicationsFilterList({ items }: { items: PublicationCa
               key={key}
               type="button"
               onClick={() => setSelectedSubject(key)}
-              className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${
+              className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs border transition-colors ${
                 selectedSubject === key
                   ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-medium'
                   : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
@@ -84,13 +84,13 @@ export default function PublicationsFilterList({ items }: { items: PublicationCa
           ))}
         </div>
 
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center gap-2">
           {seriesList.length > 0 && (
             <select
               aria-label="Filter by series"
               value={selectedSeries}
               onChange={(e) => setSelectedSeries(e.target.value)}
-              className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--foreground)]"
+              className="min-h-[44px] flex-1 sm:flex-initial rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--foreground)]"
             >
               <option value="all">All series</option>
               {seriesList.map((s) => (
@@ -105,7 +105,7 @@ export default function PublicationsFilterList({ items }: { items: PublicationCa
               aria-label="Filter by tag"
               value={selectedTag}
               onChange={(e) => setSelectedTag(e.target.value)}
-              className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--foreground)]"
+              className="min-h-[44px] flex-1 sm:flex-initial rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--foreground)]"
             >
               <option value="all">All tags</option>
               {tags.map((t) => (
@@ -123,7 +123,7 @@ export default function PublicationsFilterList({ items }: { items: PublicationCa
                 setSelectedSeries('all')
                 setSelectedTag('all')
               }}
-              className="text-xs text-[var(--primary)] hover:underline"
+              className="min-h-[44px] px-2 text-xs text-[var(--primary)] hover:underline"
             >
               Reset
             </button>
@@ -174,7 +174,7 @@ export default function PublicationsFilterList({ items }: { items: PublicationCa
                       key={tag}
                       type="button"
                       onClick={() => setSelectedTag(tag)}
-                      className="inline-flex items-center gap-1 rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                     >
                       <Tag className="w-3 h-3" aria-hidden="true" />
                       {tag}
@@ -187,7 +187,7 @@ export default function PublicationsFilterList({ items }: { items: PublicationCa
                 <span className="text-[var(--muted-foreground)]">By {pub.author}</span>
                 <Link
                   href={`/publications/${pub.slug}`}
-                  className="inline-flex items-center gap-1 font-medium text-[var(--primary)] hover:underline"
+                  className="inline-flex min-h-[44px] items-center gap-1 font-medium text-[var(--primary)] hover:underline"
                 >
                   Read article
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />

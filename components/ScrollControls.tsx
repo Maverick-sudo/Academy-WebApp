@@ -36,7 +36,7 @@ export default function ScrollControls({ threshold = 200 }: ScrollControlsProps)
       <button
         type="button"
         onClick={scrollToTop}
-        className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--sidebar)] shadow-md hover:bg-[var(--sidebar-accent)]"
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--sidebar)] shadow-md hover:bg-[var(--sidebar-accent)]"
         aria-label="Scroll to top"
       >
         <ArrowUp className="h-4 w-4" />
@@ -44,7 +44,7 @@ export default function ScrollControls({ threshold = 200 }: ScrollControlsProps)
       <button
         type="button"
         onClick={scrollToBottom}
-        className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--sidebar)] shadow-md hover:bg-[var(--sidebar-accent)]"
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--sidebar)] shadow-md hover:bg-[var(--sidebar-accent)]"
         aria-label="Scroll to bottom"
       >
         <ArrowDown className="h-4 w-4" />

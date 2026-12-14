@@ -17,23 +17,23 @@ export default function StudyNotesIndexPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <div className="border-b border-slate-200 dark:border-slate-800 bg-gradient-to-b from-blue-50 to-white dark:from-slate-900 dark:to-slate-950">
+      <div className="border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="max-w-5xl mx-auto px-6 py-12 lg:py-16">
           <div className="flex items-center gap-4 mb-4">
-            <div className="w-14 h-14 rounded-xl bg-blue-600 dark:bg-blue-500 flex items-center justify-center shadow-lg">
-              <GraduationCap className="w-7 h-7 text-white" />
+            <div className="w-14 h-14 rounded-xl bg-[var(--primary)] flex items-center justify-center shadow-lg">
+              <GraduationCap className="w-7 h-7 text-[var(--primary-foreground)]" />
             </div>
             <div>
-              <h1 className="text-4xl font-bold text-slate-900 dark:text-slate-100">
+              <h1 className="font-editorial text-4xl font-bold text-[var(--foreground)]">
                 Study Notes
               </h1>
-              <p className="text-slate-600 dark:text-slate-400 mt-1">
+              <p className="text-[var(--muted-foreground)] mt-1">
                 Curated technical documentation & learning resources
               </p>
             </div>
           </div>
           
-          <p className="text-lg text-slate-700 dark:text-slate-300 max-w-3xl leading-relaxed">
+          <p className="text-lg text-[var(--muted-foreground)] max-w-3xl leading-relaxed">
             Comprehensive notes covering networking (CCNA/CCNP), cybersecurity, programming languages, 
             web development, cloud technologies, and more. Each topic includes key concepts, 
             practical examples, and estimated reading times.
@@ -62,11 +62,11 @@ export default function StudyNotesIndexPage() {
             <section key={category} className="scroll-mt-24" id={category.toLowerCase().replace(/\s+/g, '-')}>
               {/* Category Header */}
               <div className="flex items-center gap-3 mb-6">
-                <BookOpen className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+                <BookOpen className="w-6 h-6 text-[var(--primary)]" />
+                <h2 className="font-editorial text-2xl font-bold text-[var(--foreground)]">
                   {category}
                 </h2>
-                <span className="ml-auto text-sm text-slate-500 dark:text-slate-400">
+                <span className="ml-auto text-sm text-[var(--muted-foreground)]">
                   {items.length} {items.length === 1 ? 'document' : 'documents'}
                 </span>
               </div>
@@ -93,28 +93,28 @@ export default function StudyNotesIndexPage() {
         </div>
 
         {/* Footer Note */}
-        <div className="mt-16 pt-8 border-t border-slate-200 dark:border-slate-800">
-          <div className="bg-blue-50 dark:bg-blue-900/10 rounded-lg p-6 border border-blue-200 dark:border-blue-800">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2 flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+        <div className="mt-16 pt-8 border-t border-[var(--border)]">
+          <div className="bg-[var(--accent-soft)] rounded-lg p-6 border border-[var(--border)]">
+            <h3 className="font-editorial text-lg font-semibold text-[var(--foreground)] mb-2 flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-[var(--primary)]" />
               How to Use These Notes
             </h3>
-            <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+            <ul className="space-y-2 text-sm text-[var(--muted-foreground)]">
               <li className="flex items-start gap-2">
-                <span className="text-blue-600 dark:text-blue-400 mt-0.5">•</span>
-                <span><strong>Hover over any link</strong> to preview its content, key concepts, and reading time</span>
+                <span className="text-[var(--primary)] mt-0.5">•</span>
+                <span><strong className="text-[var(--foreground)]">Hover over any link</strong> to preview its content, key concepts, and reading time</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-blue-600 dark:text-blue-400 mt-0.5">•</span>
-                <span><strong>Difficulty badges</strong> help you choose content matching your skill level</span>
+                <span className="text-[var(--primary)] mt-0.5">•</span>
+                <span><strong className="text-[var(--foreground)]">Difficulty badges</strong> help you choose content matching your skill level</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-blue-600 dark:text-blue-400 mt-0.5">•</span>
-                <span><strong>Key concepts</strong> give you a quick overview of what you&apos;ll learn</span>
+                <span className="text-[var(--primary)] mt-0.5">•</span>
+                <span><strong className="text-[var(--foreground)]">Key concepts</strong> give you a quick overview of what you&apos;ll learn</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-blue-600 dark:text-blue-400 mt-0.5">•</span>
-                <span><strong>Reading time estimates</strong> help you plan your study sessions</span>
+                <span className="text-[var(--primary)] mt-0.5">•</span>
+                <span><strong className="text-[var(--foreground)]">Reading time estimates</strong> help you plan your study sessions</span>
               </li>
             </ul>
           </div>

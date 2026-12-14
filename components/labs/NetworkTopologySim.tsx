@@ -266,7 +266,7 @@ export default function NetworkTopologySim() {
         <div>
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400">
             <Network className="w-4 h-4" aria-hidden="true" />
-            <span>Interactive Topology Simulator · Stage 3</span>
+            <span>Interactive Topology Simulator · Browser Simulator</span>
           </div>
           <h2 className="mt-1 text-xl font-semibold text-slate-100">
             Inter-VLAN Routing &amp; TCP Handshake Lab
@@ -286,7 +286,7 @@ export default function NetworkTopologySim() {
           <button
             type="button"
             onClick={resetAll}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs text-slate-300 hover:border-slate-500"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] sm:min-h-0 rounded-lg border border-slate-700 bg-slate-900 text-xs text-slate-300 hover:border-slate-500"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             Reset
@@ -295,7 +295,11 @@ export default function NetworkTopologySim() {
       </div>
 
       {/* Interactive SVG Topology */}
-      <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-4 overflow-x-auto">
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-end sm:hidden text-[11px] font-mono text-slate-400">
+          <span>Scroll diagram ↔</span>
+        </div>
+        <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-4 overflow-x-auto">
         <svg
           viewBox="0 0 760 190"
           className="w-full min-w-[600px] h-auto"
@@ -356,6 +360,7 @@ export default function NetworkTopologySim() {
             )
           })}
         </svg>
+        </div>
       </div>
 
       {/* Controls Row */}
@@ -364,7 +369,7 @@ export default function NetworkTopologySim() {
           <button
             type="button"
             onClick={() => runSimulation('ping')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 font-semibold text-xs hover:bg-emerald-400 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] sm:min-h-0 rounded-lg bg-emerald-500 text-slate-950 font-semibold text-xs hover:bg-emerald-400 transition-colors"
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />
             Run Ping (PC1 → PC2)
@@ -372,7 +377,7 @@ export default function NetworkTopologySim() {
           <button
             type="button"
             onClick={() => runSimulation('tcp')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-semibold text-xs hover:bg-emerald-500/20 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] sm:min-h-0 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-semibold text-xs hover:bg-emerald-500/20 transition-colors"
           >
             <Activity className="w-3.5 h-3.5" aria-hidden="true" />
             Trace TCP Handshake
@@ -387,21 +392,21 @@ export default function NetworkTopologySim() {
           <button
             type="button"
             onClick={() => injectFault('gateway')}
-            className="px-2.5 py-1.5 rounded-md border border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-400"
+            className="px-2.5 py-1.5 min-h-[44px] sm:min-h-0 rounded-md border border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-400"
           >
             Bad Gateway
           </button>
           <button
             type="button"
             onClick={() => injectFault('shutdown')}
-            className="px-2.5 py-1.5 rounded-md border border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-400"
+            className="px-2.5 py-1.5 min-h-[44px] sm:min-h-0 rounded-md border border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-400"
           >
             Shutdown Gi0/1
           </button>
           <button
             type="button"
             onClick={() => injectFault('subnet')}
-            className="px-2.5 py-1.5 rounded-md border border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-400"
+            className="px-2.5 py-1.5 min-h-[44px] sm:min-h-0 rounded-md border border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-400"
           >
             Bad Subnet Mask
           </button>
@@ -454,7 +459,7 @@ export default function NetworkTopologySim() {
                   className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-slate-100"
                 />
               </label>
-              <label className="flex items-center gap-2 pt-5 text-slate-200">
+              <label className="flex items-center gap-2 sm:pt-5 text-slate-200">
                 <input
                   type="checkbox"
                   checked={state.pc1.linkUp}
@@ -496,7 +501,7 @@ export default function NetworkTopologySim() {
                   className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-slate-100"
                 />
               </label>
-              <label className="flex items-center gap-2 pt-5 text-slate-200">
+              <label className="flex items-center gap-2 sm:pt-5 text-slate-200">
                 <input
                   type="checkbox"
                   checked={state.router1.gi00Up}
@@ -512,7 +517,7 @@ export default function NetworkTopologySim() {
                   className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-slate-100"
                 />
               </label>
-              <label className="flex items-center gap-2 pt-5 text-slate-200">
+              <label className="flex items-center gap-2 sm:pt-5 text-slate-200">
                 <input
                   type="checkbox"
                   checked={state.router1.gi01Up}
@@ -552,7 +557,7 @@ export default function NetworkTopologySim() {
                   className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-slate-100"
                 />
               </label>
-              <label className="flex items-center gap-2 pt-5 text-slate-200">
+              <label className="flex items-center gap-2 sm:pt-5 text-slate-200">
                 <input
                   type="checkbox"
                   checked={state.pc2.linkUp}

@@ -217,7 +217,7 @@ export default async function HomePage() {
 
         {/* Featured Learning Paths */}
         <section aria-labelledby="paths-heading">
-          <div className="flex items-end justify-between gap-4 mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
             <div>
               <h2 id="paths-heading" className="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                 Featured learning paths
@@ -306,7 +306,7 @@ export default async function HomePage() {
 
         {/* Recently Updated Documentation */}
         <section aria-labelledby="recent-heading">
-          <div className="flex items-end justify-between gap-4 mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
             <div>
               <h2 id="recent-heading" className="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                 Recently updated documentation
@@ -367,13 +367,13 @@ export default async function HomePage() {
             <div className="max-w-2xl space-y-3">
               <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400">
                 <Terminal className="w-4 h-4" aria-hidden="true" />
-                <span>Labs · Staged Roadmap</span>
+                <span>Labs · Execution Environments</span>
               </div>
               <h2 id="labs-banner-heading" className="text-2xl sm:text-3xl font-semibold text-slate-100">
                 Practical labs, built for real execution
               </h2>
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Download CCNA Packet Tracer topologies and Ansible OSPF playbooks today. Browser-based Linux environments, isolated security targets, and Containerlab network simulations are planned as a dedicated execution service in Stage 4.
+                Download CCNA Packet Tracer topologies and Ansible OSPF playbooks today, or practice directly in browser-based Linux sandboxes, isolated security targets, and multi-node network simulations.
               </p>
             </div>
             <div className="shrink-0">

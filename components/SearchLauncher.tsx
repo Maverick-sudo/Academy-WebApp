@@ -9,7 +9,7 @@ const Search = dynamic(() => import('./Search'), {
   loading: () => (
     <button
       type="button"
-      className="inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 text-sm text-[var(--muted-foreground)] bg-[var(--surface)] border border-[var(--border)] rounded-lg"
+      className="inline-flex items-center gap-2 min-h-[44px] px-3 py-1.5 text-sm text-[var(--muted-foreground)] bg-[var(--surface)] border border-[var(--border)] rounded-lg"
       aria-label="Loading search"
       disabled
     >
@@ -73,7 +73,7 @@ export default function SearchLauncher() {
           setOpenOnLoad(true)
         }}
         aria-label={`Search Academy (${shortcutLabel})`}
-        className="inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 text-sm text-[var(--muted-foreground)] bg-[var(--surface)] border border-[var(--border)] rounded-lg hover:border-[var(--border-strong)] hover:text-[var(--foreground)] transition-colors"
+        className="inline-flex items-center gap-2 min-h-[44px] px-3 py-1.5 text-sm text-[var(--muted-foreground)] bg-[var(--surface)] border border-[var(--border)] rounded-lg hover:border-[var(--border-strong)] hover:text-[var(--foreground)] transition-colors"
       >
         <SearchIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span className="hidden md:inline">Search</span>

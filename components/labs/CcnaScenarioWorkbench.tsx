@@ -103,7 +103,7 @@ export default function CcnaScenarioWorkbench() {
             role="tab"
             aria-selected={!activeModule}
             onClick={() => selectScenario(null)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium border transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-medium border transition-colors ${
               !activeModule
                 ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
                 : 'bg-[var(--surface)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
@@ -121,7 +121,7 @@ export default function CcnaScenarioWorkbench() {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => selectScenario(mod.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium border transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-medium border transition-colors ${
                   isSelected
                     ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
                     : 'bg-[var(--surface)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
@@ -237,7 +237,7 @@ export default function CcnaScenarioWorkbench() {
                     key={fault.id}
                     type="button"
                     onClick={() => setSelectedFaultId(fault.id)}
-                    className={`rounded-lg border px-3 py-2 text-xs font-medium text-left transition-colors ${
+                    className={`rounded-lg border px-3 py-2 min-h-[44px] sm:min-h-0 text-xs font-medium text-left transition-colors ${
                       isSelected
                         ? 'border-amber-500/60 bg-amber-500/10 text-[var(--foreground)]'
                         : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
@@ -294,7 +294,7 @@ export default function CcnaScenarioWorkbench() {
                   key={item.command}
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 text-xs"
                 >
-                  <code className="font-mono font-semibold text-[var(--primary)]">
+                  <code className="font-mono font-semibold text-[var(--primary)] break-all overflow-x-auto max-w-full">
                     {item.command}
                   </code>
                   <span className="text-[var(--muted-foreground)]">{item.purpose}</span>

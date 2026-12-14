@@ -124,7 +124,7 @@ export const LAB_CATALOG: LabCatalogueItem[] = [
     estimatedTime: '45 min',
     description:
       'Interactive two-host topology for observing SYN/SYN-ACK/ACK flows, simulating dropped packets, inspecting tcpdump traces, and diagnosing MTU or RST failures.',
-    requirements: ['Browser only (Stage 4 live sandbox with local fallback)'],
+    requirements: ['Browser only (Live Sandbox with local fallback)'],
     scenarioId: 'tcp-three-way',
     href: '/labs/studio/?scenario=tcp-three-way',
   },
@@ -138,7 +138,7 @@ export const LAB_CATALOG: LabCatalogueItem[] = [
     estimatedTime: '60 min',
     description:
       'Boot an isolated Linux container to inspect processes, systemd units, firewall rules, DNS resolution, and socket states from a browser terminal.',
-    requirements: ['Browser only (Stage 4 live sandbox with local fallback)'],
+    requirements: ['Browser only (Live Sandbox with local fallback)'],
     scenarioId: 'linux-networking-basics',
     href: '/labs/studio/?scenario=linux-networking-basics',
   },
@@ -152,7 +152,7 @@ export const LAB_CATALOG: LabCatalogueItem[] = [
     estimatedTime: '90 min',
     description:
       'Identify, exploit, and remediate injection, broken access control, and authentication flaws inside a strictly isolated disposable target.',
-    requirements: ['HTTP fundamentals', 'Browser only (Stage 4 isolated MicroVM / sandbox)'],
+    requirements: ['HTTP fundamentals', 'Browser only (Hardware-Isolated MicroVM / Sandbox)'],
     scenarioId: 'sec-web-sqli-ssrf',
     href: '/labs/studio/?scenario=sec-web-sqli-ssrf',
   },
@@ -166,7 +166,7 @@ export const LAB_CATALOG: LabCatalogueItem[] = [
     estimatedTime: '60 min',
     description:
       'Configure switch trunks, diagnose native VLAN mismatches, observe STP root-bridge elections, and restore broken inter-VLAN routing.',
-    requirements: ['VLAN & Layer 2 switching basics', 'Browser only (Stage 4 multi-node sandbox)'],
+    requirements: ['VLAN & Layer 2 switching basics', 'Browser only (Multi-Node Network Sandbox)'],
     scenarioId: 'vlan-inter-vlan-routing',
     href: '/labs/studio/?scenario=vlan-inter-vlan-routing',
   },

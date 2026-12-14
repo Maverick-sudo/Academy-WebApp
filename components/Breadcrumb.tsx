@@ -50,7 +50,7 @@ export default function Breadcrumb({ slug }: BreadcrumbProps) {
                 ) : (
                   <Link
                     href={crumb.href}
-                    className="text-[var(--muted-foreground)] hover:text-[var(--primary)] transition-colors truncate hover:underline"
+                    className="inline-flex items-center min-h-[44px] text-[var(--muted-foreground)] hover:text-[var(--primary)] transition-colors truncate hover:underline"
                   >
                     {crumb.label}
                   </Link>
@@ -63,7 +63,7 @@ export default function Breadcrumb({ slug }: BreadcrumbProps) {
         <button
           type="button"
           onClick={() => setIsCollapsed(!isCollapsed)}
-          className="shrink-0 inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
+          className="shrink-0 inline-flex h-11 w-11 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
           aria-label={isCollapsed ? 'Expand breadcrumb' : 'Collapse breadcrumb'}
         >
           {isCollapsed ? (

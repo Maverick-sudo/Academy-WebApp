@@ -60,7 +60,7 @@ function StatusBadge({ status }: { status: LabCatalogueItem['status'] }) {
   }
   return (
     <span className="inline-flex items-center rounded-full bg-[var(--muted)] text-[var(--muted-foreground)] border border-[var(--border)] px-2.5 py-0.5 text-xs font-medium">
-      Planned · Stage 4
+      Planned
     </span>
   )
 }
@@ -195,7 +195,7 @@ export default function LabsPage() {
               Networking, Security &amp; Interactive Labs
             </h2>
             <p className="mt-1.5 text-sm text-[var(--muted-foreground)]">
-              Downloadable Packet Tracer topologies, Ansible playbooks, and interactive Stage 4 browser sandbox scenarios.
+              Downloadable Packet Tracer topologies, Ansible playbooks, and interactive browser sandbox scenarios.
             </p>
           </div>
 
@@ -260,7 +260,7 @@ export default function LabsPage() {
                     </Link>
                   ) : (
                     <span className="text-xs text-[var(--muted-foreground)]">
-                      Browser runtime scheduled for Stage 4
+                      Browser runtime coming soon
                     </span>
                   )}
                 </div>

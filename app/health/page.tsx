@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { getContentHealth } from '@/lib/content'
 
 export const metadata = {
-  title: 'Content Health | Academy',
+  title: 'Content Health',
   description: 'Health check for documentation content sources',
 }
 
@@ -19,34 +19,34 @@ export default function HealthPage() {
             }`}
             aria-hidden="true"
           />
-          <h1 className="text-3xl font-semibold">Content Health</h1>
+          <h1 className="font-editorial text-3xl font-semibold text-[var(--foreground)]">Content Health</h1>
         </div>
 
-        <p className="mt-3 text-slate-600 dark:text-slate-400">
+        <p className="mt-3 text-[var(--muted-foreground)]">
           Quick status check for repository content loading and parsing.
         </p>
 
-        <div className="mt-6 rounded-lg border border-slate-200 dark:border-slate-800 p-6">
+        <div className="mt-6 rounded-lg border border-[var(--border)] bg-[var(--card)] p-6">
           <div className="flex flex-wrap items-center gap-4 text-sm">
-            <span className="rounded-full bg-slate-100 dark:bg-slate-900 px-3 py-1">
+            <span className="rounded-full bg-[var(--surface)] text-[var(--foreground)] px-3 py-1">
               Status: {health.ok ? 'OK' : 'Warning'}
             </span>
-            <span className="rounded-full bg-slate-100 dark:bg-slate-900 px-3 py-1">
+            <span className="rounded-full bg-[var(--surface)] text-[var(--foreground)] px-3 py-1">
               Total docs: {health.totalDocs}
             </span>
           </div>
 
           <div className="mt-6">
-            <h2 className="text-lg font-semibold">Repositories</h2>
+            <h2 className="font-editorial text-lg font-semibold text-[var(--foreground)]">Repositories</h2>
             <ul className="mt-3 space-y-3">
               {health.repos.map(repo => (
                 <li
                   key={repo.name}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-slate-200 dark:border-slate-800 px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-[var(--border)] px-4 py-3"
                 >
                   <div>
-                    <p className="font-medium">{repo.name}</p>
-                    <p className="text-sm text-slate-600 dark:text-slate-400">
+                    <p className="font-medium text-[var(--foreground)]">{repo.name}</p>
+                    <p className="text-sm text-[var(--muted-foreground)]">
                       Docs: {repo.docCount}
                       {repo.readmeExists ? ' · README found' : ' · README missing'}
                     </p>
@@ -80,7 +80,7 @@ export default function HealthPage() {
         <div className="mt-6">
           <Link
             href="/docs"
-            className="text-sm font-semibold text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
+            className="text-sm font-semibold text-[var(--primary)] hover:text-[var(--primary-hover)]"
           >
             Go to docs
           </Link>

@@ -20,15 +20,15 @@ export default function ChapterProgress({
   const percentage = Math.round((currentIndex / totalChapters) * 100)
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/60 p-4 md:p-5 space-y-4">
+    <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 md:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Chapter {currentIndex} of {totalChapters}</p>
+          <p className="text-sm text-[var(--muted-foreground)]">Chapter {currentIndex} of {totalChapters}</p>
           {readingTimeMinutes && (
-            <p className="text-sm text-slate-500 dark:text-slate-400">Estimated time: {readingTimeMinutes} min</p>
+            <p className="text-sm text-[var(--muted-foreground)]">Estimated time: {readingTimeMinutes} min</p>
           )}
         </div>
-        <div className="text-sm font-medium text-slate-700 dark:text-slate-200">
+        <div className="text-sm font-medium text-[var(--foreground)]">
           {isHydrated ? `${completedCount}/${totalChapters} completed` : 'Loading progress...'}
         </div>
       </div>

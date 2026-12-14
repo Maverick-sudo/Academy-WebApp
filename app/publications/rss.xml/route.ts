@@ -1,6 +1,6 @@
 import { getPublications } from '@/lib/catalog'
 
-const BASE_URL = 'https://mav-dev-docs.vercel.app'
+const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://mavlab.dev').replace(/\/$/, '')
 
 function escapeXml(value: string): string {
   return value

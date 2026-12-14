@@ -17,6 +17,7 @@ Load these only when the task needs them:
 - `docs/agent/context-memory-evals.md` — Context and skills, agent memory, evaluation strategy, CI/CD and deterministic gates, observability (§8–12).
 - `docs/agent/prompt-template.md` — System prompt template (§14).
 - `docs/agent/academy-stage1.md` — Approved Stage 1 plan and binding operator decisions (name stays "Academy", `/learn` URL kept, Publications stays in nav, Next.js kept), routes, workstreams, verification gates. Load for any Academy site work.
+- `docs/agent/lab-runtime-decisions.md` — Evaluated lab execution routes (EVE-NG/QEMU vs. Docker+BIRD/FRR vs. MicroVM) and binding free-tier cost strategy.
 
 ## Agent Behavior
 

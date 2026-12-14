@@ -45,12 +45,14 @@ export default function TopNav() {
             href="/"
             className="inline-flex items-center gap-2.5 rounded-lg py-1.5 pr-2 font-semibold tracking-tight text-[var(--foreground)] hover:opacity-90 transition-opacity"
           >
-            <span
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold font-mono-code"
+            <img
+              src="/academy-logo.png"
+              alt=""
+              width={28}
+              height={28}
+              className="h-7 w-7 rounded-md shrink-0"
               aria-hidden="true"
-            >
-              A
-            </span>
+            />
             <span className="text-base font-semibold">Academy</span>
           </Link>
         </div>

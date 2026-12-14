@@ -105,10 +105,19 @@ export default async function LabDetailPage({ params }: LabDetailPageProps) {
             pre({ children }) {
               return <CodeBlock>{children}</CodeBlock>
             },
+            table({ children, ...props }) {
+              return (
+                <div className="my-6 overflow-x-auto rounded-lg border border-[var(--border)]">
+                  <table className="my-0" {...props}>
+                    {children}
+                  </table>
+                </div>
+              )
+            },
             img({ src, alt }) {
               if (!src || typeof src !== 'string') return null
               return (
-                <span className="block my-6 rounded-xl border border-[var(--border)] bg-white dark:bg-slate-900 p-2">
+                <span className="block my-6 rounded-xl border border-[var(--border)] bg-[var(--card)] p-2">
                   <ImageZoom src={src} alt={alt || 'Lab architecture diagram'} />
                 </span>
               )

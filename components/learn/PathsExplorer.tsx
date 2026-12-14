@@ -66,7 +66,7 @@ export default function PathsExplorer({ courses }: { courses: PathListItem[] }) 
           <button
             type="button"
             onClick={() => setSelectedSubject('all')}
-            className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${
+            className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs border transition-colors ${
               selectedSubject === 'all'
                 ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-medium'
                 : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
@@ -79,7 +79,7 @@ export default function PathsExplorer({ courses }: { courses: PathListItem[] }) 
               key={key}
               type="button"
               onClick={() => setSelectedSubject(key)}
-              className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${
+              className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs border transition-colors ${
                 selectedSubject === key
                   ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-medium'
                   : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
@@ -90,12 +90,12 @@ export default function PathsExplorer({ courses }: { courses: PathListItem[] }) 
           ))}
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center gap-2">
           <select
             aria-label="Filter paths by difficulty"
             value={selectedDifficulty}
             onChange={(e) => setSelectedDifficulty(e.target.value)}
-            className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--foreground)]"
+            className="min-h-[44px] w-full sm:w-auto rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--foreground)]"
           >
             <option value="all">All levels</option>
             <option value="Beginner">Beginner</option>

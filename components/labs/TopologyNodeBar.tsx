@@ -62,7 +62,7 @@ export default function TopologyNodeBar({
               aria-selected={isActive}
               disabled={switching && !isActive}
               onClick={() => onSelectNode(node)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] sm:min-h-0 rounded-lg text-xs font-mono border transition-colors ${
                 isActive
                   ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-200 font-semibold'
                   : 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-slate-100 disabled:opacity-50'
@@ -81,14 +81,14 @@ export default function TopologyNodeBar({
           {links.map((link) => (
             <div
               key={link.id}
-              className="inline-flex flex-wrap items-center gap-1.5 rounded-md border border-slate-800/90 bg-slate-900/60 px-2.5 py-1 text-[11px] font-mono text-slate-300"
+              className="inline-flex flex-wrap items-center gap-1.5 rounded-md border border-slate-800/90 bg-slate-900/60 px-2.5 py-1 text-[11px] font-mono text-slate-300 min-w-0 max-w-full break-words"
             >
               <span className="text-sky-300 font-semibold">
                 {link.endpoints.join(' ↔ ')}
               </span>
               <span className="text-slate-500">·</span>
               <span className="text-slate-400">{link.subnet}</span>
-              <span className="text-slate-600">
+              <span className="text-slate-600 min-w-0 break-words">
                 (
                 {Object.entries(link.ips)
                   .map(([n, ip]) => `${n}=${ip}`)

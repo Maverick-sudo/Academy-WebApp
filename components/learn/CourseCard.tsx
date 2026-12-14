@@ -24,15 +24,15 @@ export default function CourseCard({
   return (
     <Link
       href={`/learn/${slug}`}
-      className="group rounded-3xl border border-slate-200/70 dark:border-slate-800 bg-white/80 dark:bg-slate-950/60 p-6 shadow-sm hover:shadow-md transition-all"
+      className="group rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-sm hover:shadow-md transition-all"
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-600/10 text-blue-600 dark:text-blue-400">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--primary)]">
             <BookOpen className="h-5 w-5" />
           </span>
           <div>
-            <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            <h3 className="text-xl font-semibold text-[var(--foreground)] group-hover:text-[var(--primary)] transition-colors">
               {title}
             </h3>
             <p className="text-sm text-[var(--muted-foreground)]">
@@ -41,22 +41,22 @@ export default function CourseCard({
           </div>
         </div>
         {difficulty && (
-          <span className="rounded-full border border-slate-200 dark:border-slate-700 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+          <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--muted-foreground)]">
             {difficulty}
           </span>
         )}
       </div>
-      <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+      <p className="mt-4 text-sm leading-relaxed text-[var(--muted-foreground)]">
         {description}
       </p>
       {hierarchy && (
-        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-3 text-xs text-[var(--muted-foreground)]">
           {hierarchy.domain} / {hierarchy.subdomain} / {hierarchy.pathway}
         </p>
       )}
-      <div className="mt-6 flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
+      <div className="mt-6 flex items-center justify-between text-sm text-[var(--muted-foreground)]">
         <span>{duration || 'Self-paced'}</span>
-        <span className="font-medium text-blue-600 dark:text-blue-400">View course →</span>
+        <span className="font-medium text-[var(--primary)]">View course →</span>
       </div>
     </Link>
   )

@@ -22,7 +22,7 @@ export default function HeroSearchTrigger({
       <button
         type="button"
         onClick={() => openSearch()}
-        className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl border border-[var(--border-strong)] bg-[var(--card)] text-left text-[var(--muted-foreground)] shadow-sm hover:border-[var(--primary)] transition-colors"
+        className="w-full min-h-[44px] flex items-center gap-3 px-4 py-3.5 rounded-xl border border-[var(--border-strong)] bg-[var(--card)] text-left text-[var(--muted-foreground)] shadow-sm hover:border-[var(--primary)] transition-colors"
       >
         <Search className="w-5 h-5 shrink-0 text-[var(--primary)]" aria-hidden="true" />
         <span className="flex-1 truncate text-sm sm:text-base">{placeholder}</span>
@@ -39,7 +39,7 @@ export default function HeroSearchTrigger({
               key={term}
               type="button"
               onClick={() => openSearch(term)}
-              className="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors"
+              className="min-h-[44px] px-3.5 py-2 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors"
             >
               {term}
             </button>

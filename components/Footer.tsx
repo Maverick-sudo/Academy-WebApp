@@ -7,12 +7,14 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
-              <span
-                className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold font-mono-code"
+              <img
+                src="/academy-logo.png"
+                alt=""
+                width={24}
+                height={24}
+                className="h-6 w-6 rounded-md shrink-0"
                 aria-hidden="true"
-              >
-                A
-              </span>
+              />
               <span className="font-semibold text-[var(--foreground)]">Academy</span>
             </div>
             <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
@@ -24,29 +26,29 @@ export default function Footer() {
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mb-3">
               Platform
             </h2>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-1 text-sm">
               <li>
-                <Link href="/" className="text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
+                <Link href="/" className="inline-block py-1 text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
                   Explore
                 </Link>
               </li>
               <li>
-                <Link href="/docs/study-notes" className="text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
+                <Link href="/docs/study-notes" className="inline-block py-1 text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
                   Documentation
                 </Link>
               </li>
               <li>
-                <Link href="/publications" className="text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
+                <Link href="/publications" className="inline-block py-1 text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
                   Publications
                 </Link>
               </li>
               <li>
-                <Link href="/learn" className="text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
+                <Link href="/learn" className="inline-block py-1 text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
                   Learning Paths
                 </Link>
               </li>
               <li>
-                <Link href="/labs" className="text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
+                <Link href="/labs" className="inline-block py-1 text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
                   Interactive Labs
                 </Link>
               </li>
@@ -57,24 +59,24 @@ export default function Footer() {
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mb-3">
               Subjects
             </h2>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-1 text-sm">
               <li>
-                <Link href="/docs/study-notes/networking-ccna-ccnp" className="text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
+                <Link href="/docs/study-notes/networking-ccna-ccnp" className="inline-block py-1 text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
                   Networking (CCNA / CCNP)
                 </Link>
               </li>
               <li>
-                <Link href="/docs/study-notes/security" className="text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
+                <Link href="/docs/study-notes/security" className="inline-block py-1 text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
                   Cybersecurity
                 </Link>
               </li>
               <li>
-                <Link href="/learn/cloud-networking" className="text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
+                <Link href="/learn/cloud-networking" className="inline-block py-1 text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
                   Cloud &amp; Systems
                 </Link>
               </li>
               <li>
-                <Link href="/learn/ai-llm-foundations" className="text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
+                <Link href="/learn/ai-llm-foundations" className="inline-block py-1 text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
                   AI &amp; LLM Foundations
                 </Link>
               </li>
@@ -85,9 +87,9 @@ export default function Footer() {
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mb-3">
               Project
             </h2>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-1 text-sm">
               <li>
-                <Link href="/about" className="text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
+                <Link href="/about" className="inline-block py-1 text-[var(--foreground)] hover:text-[var(--primary)] transition-colors">
                   About Academy
                 </Link>
               </li>
@@ -96,7 +98,7 @@ export default function Footer() {
                   href="https://github.com/Maverick-sudo/Academy-WebApp"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[var(--foreground)] hover:text-[var(--primary)] transition-colors"
+                  className="inline-block py-1 text-[var(--foreground)] hover:text-[var(--primary)] transition-colors"
                 >
                   GitHub Repository
                 </a>
@@ -106,7 +108,7 @@ export default function Footer() {
                   href="https://github.com/Maverick-sudo/Academy-WebApp/issues/new"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[var(--foreground)] hover:text-[var(--primary)] transition-colors"
+                  className="inline-block py-1 text-[var(--foreground)] hover:text-[var(--primary)] transition-colors"
                 >
                   Report an Issue
                 </a>

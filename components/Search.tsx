@@ -469,7 +469,7 @@ export default function Search({
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label={`Search Academy (${shortcutLabel})`}
-        className="inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 text-sm text-[var(--muted-foreground)] bg-[var(--surface)] border border-[var(--border)] rounded-lg hover:border-[var(--border-strong)] hover:text-[var(--foreground)] transition-colors"
+        className="inline-flex items-center gap-2 min-h-[44px] px-3 py-1.5 text-sm text-[var(--muted-foreground)] bg-[var(--surface)] border border-[var(--border)] rounded-lg hover:border-[var(--border-strong)] hover:text-[var(--foreground)] transition-colors"
       >
         <SearchIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span className="hidden md:inline">Search</span>
@@ -519,7 +519,7 @@ export default function Search({
             type="button"
             onClick={closeModal}
             aria-label="Close search"
-            className="p-2 rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--muted)]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--muted)]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -536,7 +536,7 @@ export default function Search({
                   key={k}
                   type="button"
                   onClick={() => setKindFilter(k)}
-                  className={`px-2.5 py-1 rounded-full border transition-colors ${
+                  className={`min-h-[44px] px-3 py-1.5 rounded-full border transition-colors ${
                     active
                       ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-medium'
                       : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
@@ -548,12 +548,12 @@ export default function Search({
             })}
           </div>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center gap-2">
             <select
               aria-label="Filter by subject"
               value={subjectFilter}
               onChange={(e) => setSubjectFilter(e.target.value)}
-              className="rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--foreground)]"
+              className="min-h-[44px] flex-1 sm:flex-initial rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--foreground)]"
             >
               {SUBJECT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -566,7 +566,7 @@ export default function Search({
               aria-label="Filter by difficulty"
               value={difficultyFilter}
               onChange={(e) => setDifficultyFilter(e.target.value)}
-              className="rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--foreground)]"
+              className="min-h-[44px] flex-1 sm:flex-initial rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--foreground)]"
             >
               <option value="all">Any level</option>
               <option value="Beginner">Beginner</option>
@@ -668,7 +668,7 @@ export default function Search({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-4 py-2.5 border-t border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--muted-foreground)]">
+        <div className="hidden sm:flex items-center justify-between px-4 py-2.5 border-t border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--muted-foreground)]">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1">
               <kbd className="px-1.5 py-0.5 bg-[var(--card)] rounded border border-[var(--border)] font-mono">↑↓</kbd>

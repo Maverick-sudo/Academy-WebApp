@@ -109,43 +109,37 @@ export default async function DocPage({ params }: DocPageProps) {
         <div className="w-full">
           <div className="w-full max-w-none lg:max-w-4xl py-8 lg:py-12">
             <Breadcrumb slug={normalizedSlug} />
-              <h1 className="text-3xl md:text-4xl font-bold mb-8 break-words">
+              <h1 className="font-editorial text-3xl md:text-4xl font-semibold mb-8 break-words text-[var(--foreground)]">
                 {formatDisplayTitle(normalizedSlug[normalizedSlug.length - 1])}
             </h1>
             
             <div className="grid gap-4">
               {docsInDir.map(doc => (
-                <div
+                <Link
                   key={doc.slug.join('/')}
-                  className="block p-6 border border-slate-200 dark:border-slate-800 rounded-lg hover:border-blue-500 dark:hover:border-blue-500 transition-colors"
+                  href={`/docs/${doc.slug.join('/')}`}
+                  className="group block rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 hover:border-[var(--primary)] transition-colors"
                 >
                   <div className="flex items-start justify-between gap-4">
-                    <h2 className="text-xl font-semibold mb-2 text-slate-900 dark:text-slate-100">
+                    <h2 className="font-editorial text-xl font-semibold mb-2 text-[var(--foreground)] group-hover:text-[var(--primary)] transition-colors">
                       {formatDisplayTitle(doc.meta.title || doc.slug[doc.slug.length - 1])}
                     </h2>
-                    <Link
-                      href={`/docs/${doc.slug.join('/')}`}
-                      aria-label={`Open ${formatDisplayTitle(doc.meta.title || doc.slug[doc.slug.length - 1])}`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-blue-600 hover:border-blue-500 dark:text-slate-400 dark:hover:text-blue-400"
-                    >
-                      <Link2 className="h-4 w-4" />
-                    </Link>
+                    <Link2
+                      className="h-4 w-4 shrink-0 mt-1 text-[var(--muted-foreground)] group-hover:text-[var(--primary)] transition-colors"
+                      aria-hidden="true"
+                    />
                   </div>
                   {doc.meta.description && (
-                    <p className="text-slate-600 dark:text-slate-400">
+                    <p className="text-[var(--muted-foreground)]">
                       {doc.meta.description}
                     </p>
                   )}
                   {doc.meta.status && (
-                    <span className={`inline-block mt-2 px-2 py-1 text-xs rounded ${
-                      doc.meta.status === 'draft' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400' :
-                      doc.meta.status === 'updated' ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400' :
-                      'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400'
-                    }`}>
+                    <span className="inline-block mt-3 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-xs font-medium text-[var(--muted-foreground)]">
                       {doc.meta.status}
                     </span>
                   )}
-                </div>
+                </Link>
               ))}
             </div>
             {isAutomation && (
@@ -292,39 +286,44 @@ export default async function DocPage({ params }: DocPageProps) {
               pre({ children }) {
                 return <CodeBlock>{children}</CodeBlock>
               },
-              a({ href, children, ...props }) {
-                const label = extractText(children) || 'Open link'
-                const textNode = (
-                  <span className="text-slate-800 dark:text-slate-200">{children}</span>
+              table({ children }) {
+                return (
+                  <div className="my-6 overflow-x-auto rounded-lg border border-[var(--border)]">
+                    <table className="my-0">{children}</table>
+                  </div>
                 )
-
+              },
+              a({ href, children, ...props }) {
                 if (!href) {
-                  return textNode
+                  return <span>{children}</span>
                 }
-
-                const iconClassName = "ml-1 inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-blue-600 hover:border-blue-500 dark:text-slate-400 dark:hover:text-blue-400"
 
                 // Handle anchor links (same page navigation)
                 if (href.startsWith('#')) {
                   return (
-                    <span className="inline-flex items-center">
-                      {textNode}
-                      <a href={href} aria-label={label} className={iconClassName} {...props}>
-                        <Link2 className="h-3.5 w-3.5" />
-                      </a>
-                    </span>
+                    <a
+                      href={href}
+                      className="text-[var(--primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--primary)] transition-colors"
+                      {...props}
+                    >
+                      {children}
+                    </a>
                   )
                 }
 
                 // Handle external links
                 if (href.startsWith('http://') || href.startsWith('https://')) {
                   return (
-                    <span className="inline-flex items-center">
-                      {textNode}
-                      <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={iconClassName} {...props}>
-                        <Link2 className="h-3.5 w-3.5" />
-                      </a>
-                    </span>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline text-[var(--primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--primary)] transition-colors"
+                      {...props}
+                    >
+                      {children}
+                      <Link2 className="ml-1 inline h-3.5 w-3.5 align-text-bottom opacity-75" aria-hidden="true" />
+                    </a>
                   )
                 }
 
@@ -365,16 +364,17 @@ export default async function DocPage({ params }: DocPageProps) {
 
                 // Never emit links to hidden/archived paths (e.g. .archive)
                 if (cleanHref.includes('/.archive')) {
-                  return textNode
+                  return <span>{children}</span>
                 }
 
                 return (
-                  <span className="inline-flex items-center">
-                    {textNode}
-                    <Link href={cleanHref} aria-label={label} className={iconClassName} {...props}>
-                      <Link2 className="h-3.5 w-3.5" />
-                    </Link>
-                  </span>
+                  <Link
+                    href={cleanHref}
+                    className="text-[var(--primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--primary)] transition-colors"
+                    {...props}
+                  >
+                    {children}
+                  </Link>
                 )
               },
               code({ className, children, ...props }) {

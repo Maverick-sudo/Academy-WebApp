@@ -28,7 +28,7 @@ function executeCommand(raw: string): { output: string; isError?: boolean; clear
   if (cmd === 'help') {
     return {
       output: [
-        'Available diagnostic commands (Stage 3 browser prototype):',
+        'Available diagnostic commands (Browser Simulator):',
         '  ip addr                 Inspect Linux interfaces and IPv4 addresses',
         '  ip route                Show kernel routing table',
         '  ping 192.168.20.20      Send ICMP echo requests to PC2',
@@ -213,7 +213,7 @@ export default function TerminalPrototype() {
             pc1@lab-net01:~
           </span>
           <span className="rounded bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-mono text-amber-300">
-            Stage 3 Prototype
+            Browser Simulator
           </span>
         </div>
 
@@ -228,7 +228,7 @@ export default function TerminalPrototype() {
             type="button"
             onClick={() => setEntries([])}
             aria-label="Clear terminal"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-700 text-xs text-slate-300 hover:border-slate-500"
+            className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[44px] sm:min-h-0 rounded border border-slate-700 text-xs text-slate-300 hover:border-slate-500"
           >
             <RotateCcw className="w-3 h-3" aria-hidden="true" />
             Clear
@@ -244,7 +244,7 @@ export default function TerminalPrototype() {
             key={cmd}
             type="button"
             onClick={() => runCmd(cmd)}
-            className="px-2 py-1 rounded border border-slate-800 bg-slate-900 text-slate-300 hover:border-emerald-500/60 hover:text-emerald-300 transition-colors"
+            className="px-2 py-1 min-h-[44px] sm:min-h-0 rounded border border-slate-800 bg-slate-900 text-slate-300 hover:border-emerald-500/60 hover:text-emerald-300 transition-colors"
           >
             {cmd}
           </button>
@@ -278,9 +278,9 @@ export default function TerminalPrototype() {
       {/* Prompt input */}
       <form
         onSubmit={handleSubmit}
-        className="flex items-center gap-2 px-5 py-3 border-t border-slate-800 bg-slate-950 font-mono text-xs"
+        className="flex items-center gap-2 px-3 sm:px-5 py-3 border-t border-slate-800 bg-slate-950 font-mono text-xs"
       >
-        <label htmlFor="lab-terminal-input" className="text-emerald-400 shrink-0">
+        <label htmlFor="lab-terminal-input" className="text-emerald-400 shrink-0 text-[11px] sm:text-xs">
           pc1@lab-net01:~$
         </label>
         <input
@@ -292,11 +292,11 @@ export default function TerminalPrototype() {
           placeholder="Type a command (e.g. tcpdump -i eth0 tcp)…"
           autoComplete="off"
           spellCheck={false}
-          className="flex-1 bg-transparent outline-none text-slate-100 placeholder:text-slate-600"
+          className="flex-1 min-w-0 text-base sm:text-xs bg-transparent outline-none text-slate-100 placeholder:text-slate-600"
         />
         <button
           type="submit"
-          className="px-3 py-1 rounded bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 transition-colors"
+          className="px-3 py-1 min-h-[44px] sm:min-h-0 shrink-0 rounded bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 transition-colors"
         >
           Run
         </button>

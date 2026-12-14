@@ -83,14 +83,14 @@ export default function Mermaid({ code }: MermaidProps) {
 
   return (
     <div className="relative my-6 not-prose">
-      <div className="max-h-[600px] overflow-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
+      <div className="max-h-[600px] overflow-x-auto overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--card)] p-4">
         {isLoading && (
-          <div className="bg-slate-100 dark:bg-slate-800 animate-pulse rounded h-32 w-full" />
+          <div className="bg-[var(--muted)] animate-pulse rounded h-32 w-full" />
         )}
         <div
           ref={containerRef}
-          className="mermaid-diagram mx-auto"
-          style={{ maxHeight: '550px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          className="mermaid-diagram w-max min-w-full flex items-center justify-center"
+          style={{ maxHeight: '550px' }}
         />
       </div>
     </div>

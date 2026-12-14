@@ -15,15 +15,15 @@ export default function Error({
 
   return (
     <div className="max-w-4xl mx-auto px-8 py-16">
-      <h1 className="text-4xl font-bold mb-4 text-red-600 dark:text-red-400">
+      <h1 className="font-editorial text-4xl font-bold mb-4 text-[var(--destructive)]">
         Something went wrong
       </h1>
-      <p className="text-slate-600 dark:text-slate-400 mb-6">
+      <p className="text-[var(--muted-foreground)] mb-6">
         {error.message || 'An unexpected error occurred'}
       </p>
       <button
         onClick={reset}
-        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+        className="px-4 py-2 bg-[var(--primary)] text-[var(--primary-foreground)] rounded hover:bg-[var(--primary-hover)] transition-colors"
       >
         Try again
       </button>

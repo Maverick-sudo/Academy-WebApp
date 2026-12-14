@@ -13,8 +13,10 @@ import BackToTop from '@/components/BackToTop'
 export const dynamicParams = false
 export const revalidate = 3600
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://mavlab.dev').replace(/\/$/, '')
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://mav-dev-docs.vercel.app'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'Academy — Technical Knowledge Library, Publications & Labs',
     template: '%s · Academy',
@@ -30,14 +32,15 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon-16x16.svg', sizes: '16x16', type: 'image/svg+xml' },
-      { url: '/favicon-32x32.svg', sizes: '32x32', type: 'image/svg+xml' },
-      { url: '/android-chrome-512x512.svg', sizes: '512x512', type: 'image/svg+xml' },
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
     ],
     apple: [
-      { url: '/apple-touch-icon.svg', sizes: '180x180', type: 'image/svg+xml' },
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
     ],
-    shortcut: ['/favicon-32x32.svg'],
+    shortcut: ['/favicon.ico'],
   },
 }
 

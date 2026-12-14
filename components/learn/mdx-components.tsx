@@ -49,6 +49,15 @@ export const mdxComponents = {
       </code>
     )
   },
+  table({ children, ...props }: ComponentProps<'table'>) {
+    return (
+      <div className="my-6 overflow-x-auto rounded-lg border border-[var(--border)]">
+        <table className="my-0" {...props}>
+          {children}
+        </table>
+      </div>
+    )
+  },
   Callout,
   Prerequisites,
   Checkpoint,

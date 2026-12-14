@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getCatalog } from '@/lib/catalog'
 
-const BASE_URL = 'https://mav-dev-docs.vercel.app'
+const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://mavlab.dev').replace(/\/$/, '')
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const catalog = await getCatalog()

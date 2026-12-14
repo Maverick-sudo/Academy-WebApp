@@ -545,10 +545,10 @@ export default function LiveSandboxTerminal() {
             <WifiOff className="w-4 h-4 text-amber-500" aria-hidden="true" />
             <span>
               {engineStatus === 'unconfigured'
-                ? 'Live Sandbox Engine not configured — running local Stage 3 browser prototype.'
+                ? 'Live Sandbox Engine not configured — running local Browser Simulator.'
                 : engineStatus === 'checking'
                   ? 'Connecting to Live Lab Engine…'
-                  : 'Live Lab Engine unavailable — using local Stage 3 browser prototype.'}
+                  : 'Live Lab Engine unavailable — using local Browser Simulator.'}
             </span>
           </span>
           <span className="font-mono text-[11px] uppercase tracking-wider">Prototype Mode</span>
@@ -575,10 +575,10 @@ export default function LiveSandboxTerminal() {
           )}
           <span className="text-xs font-mono font-semibold text-slate-100">
             {isMicroVm
-              ? 'Stage 4C · Hardware-Isolated KVM MicroVM'
+              ? 'Hardware-Isolated MicroVM'
               : isTopology
-                ? 'Stage 4B · Multi-Node Networking Topology'
-                : 'Stage 4A/4B/4C · Live Disposable Lab Sandbox'}
+                ? 'Multi-Node Network Sandbox'
+                : 'Isolated Container Sandbox'}
           </span>
           <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono text-emerald-300">
             <ShieldCheck className="w-3 h-3" aria-hidden="true" />
@@ -596,7 +596,7 @@ export default function LiveSandboxTerminal() {
               {authState.configured && !authState.authenticated && (
                 <a
                   href="/api/auth/github/"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-950 text-slate-200 text-xs font-medium hover:border-slate-500"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] sm:min-h-0 rounded-lg border border-slate-700 bg-slate-950 text-slate-200 text-xs font-medium hover:border-slate-500"
                 >
                   <LogIn className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />
                   Sign in with GitHub
@@ -607,7 +607,7 @@ export default function LiveSandboxTerminal() {
                   type="button"
                   onClick={signOutLearner}
                   title="Sign out"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-950 text-slate-300 text-xs font-mono hover:border-slate-500"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[44px] sm:min-h-0 rounded-lg border border-slate-700 bg-slate-950 text-slate-300 text-xs font-mono hover:border-slate-500"
                 >
                   <span>@{authState.login}</span>
                   <LogOut className="w-3 h-3 text-slate-400" aria-hidden="true" />
@@ -617,7 +617,7 @@ export default function LiveSandboxTerminal() {
                 aria-label="Select lab scenario"
                 value={selectedScenario}
                 onChange={(e) => setSelectedScenario(e.target.value)}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100"
+                className="w-full sm:w-auto max-w-full min-h-[44px] sm:min-h-0 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100"
               >
                 {scenarios.map((sc) => (
                   <option key={sc.id} value={sc.id}>
@@ -634,7 +634,7 @@ export default function LiveSandboxTerminal() {
                 type="button"
                 disabled={booting}
                 onClick={launchSession}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-semibold hover:bg-emerald-400 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[44px] sm:min-h-0 rounded-lg bg-emerald-500 text-slate-950 text-xs font-semibold hover:bg-emerald-400 disabled:opacity-60"
               >
                 <Play className="w-3.5 h-3.5" aria-hidden="true" />
                 {booting ? 'Booting…' : 'Launch Sandbox'}
@@ -650,7 +650,7 @@ export default function LiveSandboxTerminal() {
                 type="button"
                 disabled={verifying}
                 onClick={verifySession}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] sm:min-h-0 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                 {verifying ? 'Verifying…' : 'Verify Checkpoints'}
@@ -658,7 +658,7 @@ export default function LiveSandboxTerminal() {
               <button
                 type="button"
                 onClick={destroySession}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/40 bg-red-500/10 text-red-300 text-xs font-semibold hover:bg-red-500/20"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] sm:min-h-0 rounded-lg border border-red-500/40 bg-red-500/10 text-red-300 text-xs font-semibold hover:bg-red-500/20"
               >
                 <Square className="w-3.5 h-3.5" aria-hidden="true" />
                 Destroy
@@ -723,7 +723,7 @@ export default function LiveSandboxTerminal() {
       {session && (
         <form
           onSubmit={sendLine}
-          className="flex items-center gap-2 px-5 py-3 border-t border-slate-800 bg-slate-950 font-mono text-xs"
+          className="flex items-center gap-2 px-4 sm:px-5 py-3 border-t border-slate-800 bg-slate-950 font-mono text-xs"
         >
           <span className="text-emerald-400 shrink-0">
             {isTopology || isMicroVm ? `${activeNodeId}$` : '$'}
@@ -744,12 +744,12 @@ export default function LiveSandboxTerminal() {
             }
             autoComplete="off"
             spellCheck={false}
-            className="flex-1 bg-transparent outline-none text-slate-100 placeholder:text-slate-600 disabled:opacity-50"
+            className="flex-1 min-w-0 text-base sm:text-xs bg-transparent outline-none text-slate-100 placeholder:text-slate-600 disabled:opacity-50"
           />
           <button
             type="submit"
             disabled={wsState !== 'open'}
-            className="px-3 py-1 rounded bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-3 py-1 min-h-[44px] sm:min-h-0 shrink-0 rounded bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Send
           </button>

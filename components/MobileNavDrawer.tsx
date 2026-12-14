@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { X } from 'lucide-react'
 
 interface MobileNavDrawerProps {
   isOpen: boolean
@@ -52,20 +53,31 @@ export default function MobileNavDrawer({
   if (!isOpen) return null
 
   return (
-    <div className={`fixed inset-0 ${visibilityClassName}`} role="dialog" aria-modal="true" aria-label="Mobile navigation">
+    <div className={`fixed inset-0 z-50 ${visibilityClassName}`} role="dialog" aria-modal="true" aria-label="Mobile navigation">
       <div
         className="fixed inset-0 z-50 bg-black/60"
         onClick={onClose}
         aria-hidden="true"
       />
       <div
-        className={`fixed inset-0 z-[60] overflow-y-auto overscroll-contain overflow-x-hidden ${
+        className={`fixed inset-y-0 left-0 z-[60] w-full max-w-sm overflow-y-auto overscroll-contain overflow-x-hidden border-r border-[var(--border)] shadow-xl ${
           contentClassName
             ? contentClassName
-            : 'bg-neutral-950 text-white dark:bg-[var(--background)] dark:text-[var(--foreground)]'
+            : 'bg-[var(--background)] text-[var(--foreground)]'
         }`}
       >
-        <div className="min-h-full px-4 py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--border)] bg-[var(--background)] px-4 py-2">
+          <span className="text-sm font-semibold text-[var(--foreground)]">Navigation</span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close navigation"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="px-4 py-4">
           {children}
         </div>
       </div>

@@ -40,14 +40,14 @@ export default async function PublicationPage({ params }: PublicationPageProps) 
   return (
     <article className="space-y-6">
       <nav className="flex flex-wrap gap-4 text-sm">
-        <Link href={`/learn/${course}/publications`} className="text-blue-600 dark:text-blue-400">
+        <Link href={`/learn/${course}/publications`} className="text-[var(--primary)] hover:text-[var(--primary-hover)]">
           ← Source publications
         </Link>
-        <Link href={`/learn/${course}/${source.relatedChapter}`} className="text-blue-600 dark:text-blue-400">
+        <Link href={`/learn/${course}/${source.relatedChapter}`} className="text-[var(--primary)] hover:text-[var(--primary-hover)]">
           Related curated lesson →
         </Link>
       </nav>
-      <p className="text-sm text-slate-600 dark:text-slate-300">
+      <p className="text-sm text-[var(--muted-foreground)]">
         Source publication. Illustration placeholders and evidence labels are preserved as supplied.
       </p>
       <div className="prose prose-lg max-w-none break-words leading-relaxed dark:prose-invert">
@@ -62,7 +62,7 @@ export default async function PublicationPage({ params }: PublicationPageProps) 
                   ? src
                   : `/${course}/images/${src.replace(/^\.\//, '')}`
               return (
-                <span className="block my-6 rounded-xl border border-[var(--border)] bg-white dark:bg-slate-900 p-2">
+                <span className="block my-6 rounded-xl border border-[var(--border)] bg-[var(--card)] p-2">
                   <ImageZoom src={resolvedSrc} alt={alt || 'Publication figure'} />
                 </span>
               )

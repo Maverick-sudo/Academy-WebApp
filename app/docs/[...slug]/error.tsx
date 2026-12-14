@@ -17,7 +17,7 @@ export default function DocError({
   return (
     <div className="w-full max-w-4xl py-8 lg:py-12">
       <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
-        <h2 className="text-2xl font-bold text-red-800 dark:text-red-200 mb-4">
+        <h2 className="font-editorial text-2xl font-bold text-red-800 dark:text-red-200 mb-4">
           Failed to load document
         </h2>
         <p className="text-red-700 dark:text-red-300 mb-4">

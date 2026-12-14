@@ -10,25 +10,34 @@ const config: Config = {
   darkMode: 'class',
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['var(--font-sans)'],
+        serif: ['var(--font-serif)'],
+        mono: ['var(--font-mono)'],
+      },
       colors: {
         border: 'var(--border)',
         background: 'var(--background)',
         foreground: 'var(--foreground)',
+        surface: 'var(--surface)',
+        card: 'var(--card)',
+        muted: 'var(--muted)',
+        primary: 'var(--primary)',
       },
       typography: {
         DEFAULT: {
           css: {
-            maxWidth: '75ch',
+            maxWidth: '70ch',
             color: 'var(--foreground)',
             a: {
-              color: '#3b82f6',
+              color: 'var(--primary)',
               '&:hover': {
-                color: '#2563eb',
+                color: 'var(--primary-hover)',
               },
             },
             code: {
-              color: 'var(--foreground)',
-              backgroundColor: 'var(--code-bg)',
+              color: 'var(--inline-code-fg)',
+              backgroundColor: 'var(--inline-code-bg)',
               padding: '0.25rem 0.375rem',
               borderRadius: '0.25rem',
               fontWeight: '400',

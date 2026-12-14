@@ -83,9 +83,9 @@ export default function ChapterSidebar({
   const chapterList = (
     <div className="flex h-full flex-col">
       <div className="space-y-2">
-        <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Course</p>
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{courseTitle}</h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400">{progressLabel}</p>
+        <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted-foreground)]">Course</p>
+        <h2 className="font-editorial text-lg font-semibold text-[var(--foreground)]">{courseTitle}</h2>
+        <p className="text-sm text-[var(--muted-foreground)]">{progressLabel}</p>
       </div>
 
       <div className="mt-6 flex-1 min-h-0 overflow-y-auto pr-2">
@@ -102,21 +102,21 @@ export default function ChapterSidebar({
                 className={cn(
                   'flex items-start gap-3 rounded-2xl border px-4 py-3 transition-colors',
                   isActive
-                    ? 'border-blue-500/70 bg-blue-50 text-blue-700 dark:border-blue-500/60 dark:bg-blue-950/40 dark:text-blue-200'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-600',
+                    ? 'border-[var(--primary)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                    : 'border-[var(--border)] hover:border-[var(--primary)]',
                 )}
               >
                 <div className={cn(
                   'mt-0.5 flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold',
                   completed
                     ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
-                    : 'bg-slate-100 text-slate-500 dark:bg-slate-900 dark:text-slate-400',
+                    : 'bg-[var(--muted)] text-[var(--muted-foreground)]',
                 )}>
                   {completed ? <CheckCircle2 className="h-4 w-4" /> : index + 1}
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{chapter.title}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{chapter.readingTimeMinutes} min read</p>
+                  <p className="text-sm font-medium text-[var(--foreground)]">{chapter.title}</p>
+                  <p className="text-xs text-[var(--muted-foreground)]">{chapter.readingTimeMinutes} min read</p>
                 </div>
               </Link>
             </li>
@@ -126,7 +126,7 @@ export default function ChapterSidebar({
 
       {publications && publications.length > 0 && (
         <details className="mt-6" key={isPublicationsRoute ? 'publications-active' : 'publications-inactive'} open={isPublicationsRoute ? true : undefined}>
-          <summary className="cursor-pointer rounded-lg px-2 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+          <summary className="cursor-pointer rounded-lg px-2 py-2 text-sm font-semibold text-[var(--foreground)] hover:bg-[var(--muted)]">
             Publications
           </summary>
           <ul className="mt-2 space-y-2">
@@ -138,8 +138,8 @@ export default function ChapterSidebar({
                 className={cn(
                   'block rounded-xl border px-4 py-3 text-sm',
                   normalizedPath === publicationsPath
-                    ? 'border-blue-500/70 bg-blue-50 text-blue-700 dark:border-blue-500/60 dark:bg-blue-950/40 dark:text-blue-200'
-                    : 'border-slate-200 hover:border-blue-300 dark:border-slate-800 dark:hover:border-blue-600',
+                    ? 'border-[var(--primary)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                    : 'border-[var(--border)] hover:border-[var(--primary)]',
                 )}
               >
                 All publications
@@ -157,11 +157,11 @@ export default function ChapterSidebar({
                     className={cn(
                       'block rounded-xl border px-4 py-3 text-sm',
                       isActive
-                        ? 'border-blue-500/70 bg-blue-50 text-blue-700 dark:border-blue-500/60 dark:bg-blue-950/40 dark:text-blue-200'
-                        : 'border-slate-200 hover:border-blue-300 dark:border-slate-800 dark:hover:border-blue-600',
+                        ? 'border-[var(--primary)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                        : 'border-[var(--border)] hover:border-[var(--primary)]',
                     )}
                   >
-                    <span className="block text-xs text-slate-500 dark:text-slate-400">Publication {String(index + 1).padStart(2, '0')}</span>
+                    <span className="block text-xs text-[var(--muted-foreground)]">Publication {String(index + 1).padStart(2, '0')}</span>
                     <span className="mt-1 block">{publication.title}</span>
                   </Link>
                 </li>
@@ -175,7 +175,7 @@ export default function ChapterSidebar({
       <button
         type="button"
         onClick={resetProgress}
-        className="mt-6 inline-flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+        className="mt-6 inline-flex min-h-[44px] items-center gap-2 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--primary)]"
       >
         <RotateCcw className="h-4 w-4" />
         Reset progress
@@ -189,14 +189,14 @@ export default function ChapterSidebar({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/70 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] px-4 py-2 text-sm font-medium text-[var(--foreground)]"
         >
           <List className="h-4 w-4" />
           {publications?.length ? 'Chapters & publications' : 'Chapters'}
         </button>
       </div>
 
-      <aside className="hidden lg:flex lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)] lg:flex-col lg:rounded-3xl lg:border lg:border-slate-200/70 lg:dark:border-slate-800 lg:bg-white/80 lg:dark:bg-slate-950/60 lg:p-6">
+      <aside className="hidden lg:flex lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)] lg:flex-col lg:rounded-3xl lg:border lg:border-[var(--border)] lg:bg-[var(--card)] lg:p-6">
         {chapterList}
       </aside>
 
@@ -204,11 +204,11 @@ export default function ChapterSidebar({
         <MobileNavDrawer
           isOpen={isOpen}
           onClose={() => setIsOpen(false)}
-          contentClassName="bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100"
+          contentClassName="bg-[var(--background)] text-[var(--foreground)]"
           visibilityClassName="lg:hidden"
         >
           <div className="min-h-full h-full w-full p-6">
-            <button type="button" onClick={() => setIsOpen(false)} className="mb-4 text-sm font-medium text-blue-600 dark:text-blue-400">
+            <button type="button" onClick={() => setIsOpen(false)} className="mb-4 inline-flex min-h-[44px] items-center text-sm font-medium text-[var(--primary)] hover:text-[var(--primary-hover)]">
               Close navigation
             </button>
             {chapterList}
